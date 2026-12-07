@@ -1,20 +1,27 @@
 @import "tailwindcss";
 
 @layer base {
+  html {
+    font-size: 17.5px;
+  }
+
+  @media (min-width: 1024px) {
+    html {
+      font-size: 19px;
+    }
+  }
+
   :root {
-    --color-ink: #202A35;
-    --color-paper: #F7F5F0;
-    --color-surface: #FFFFFF;
-    --color-primary: #B95335;
-    --color-primary-hover: #98432B;
-    --color-secondary: #64786B;
-    --color-border: #E5E0D7;
-    --color-muted: #747B80;
-    --color-soft: #EFEAE1;
-    --color-success: #287653;
-    --color-warning: #94620B;
-    --color-danger: #B33A3A;
-    --color-info: #315F87;
+    --color-ink: #0a0a0a;
+    --color-paper: #faf7f4;
+    --color-surface: #ffffff;
+    --color-soft: #f5efe9;
+    --color-accent: #ff4a1c;
+    --color-accent-hover: #e03a0f;
+    --color-signal: #ff3b1d;
+    --color-emerald: #16a34a;
+    --color-muted: #767885;
+    --color-border: #e2e4ec;
 
     --background: var(--color-paper);
     --foreground: var(--color-ink);
@@ -24,74 +31,158 @@
 body {
   background-color: var(--color-paper);
   color: var(--color-ink);
-  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   -webkit-font-smoothing: antialiased;
   min-height: 100vh;
 }
 
-/* Curated Exhibition Custom Design Classes */
-.bg-paper {
-  background-color: var(--color-paper);
+.font-hand {
+  font-family: var(--font-hand), cursive;
 }
 
-.bg-surface {
-  background-color: var(--color-surface);
+/* Crisp Editorial Pill & Neo-3D Shadows */
+.shadow-ink {
+  box-shadow: 4px 4px 0px #0a0a0a;
 }
 
-.bg-soft {
-  background-color: var(--color-soft);
+.shadow-ink-sm {
+  box-shadow: 2px 3px 0px #0a0a0a;
 }
 
-.bg-ink {
-  background-color: var(--color-ink);
+.shadow-ink-lg {
+  box-shadow: 8px 8px 0px #0a0a0a;
 }
 
-.text-ink {
-  color: var(--color-ink);
+.shadow-accent {
+  box-shadow: 0 20px 50px -12px rgba(255, 74, 28, 0.25);
 }
 
-.text-muted {
-  color: var(--color-muted);
+.bg-grid-pattern {
+  background-image:
+    linear-gradient(to right, rgba(10, 10, 10, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(10, 10, 10, 0.04) 1px, transparent 1px);
+  background-size: 36px 36px;
 }
 
-.border-warm {
-  border-color: var(--color-border);
+.bg-dot-matrix {
+  background-image: radial-gradient(rgba(10, 10, 10, 0.14) 1px, transparent 1px);
+  background-size: 10px 10px;
 }
 
-.btn-primary {
-  background-color: var(--color-primary);
-  color: #ffffff;
-  transition: all 0.15s ease-in-out;
+.bg-grid-dark {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+  background-size: 36px 36px;
 }
 
-.btn-primary:hover {
-  background-color: var(--color-primary-hover);
+/* Keyframes for Splash Reveal, 3D Float & Marquee */
+@keyframes logoReveal {
+  0% {
+    opacity: 0;
+    transform: scale(0.84) translateY(18px);
+    filter: blur(10px);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.03) translateY(0);
+    filter: blur(0px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+    filter: blur(0px);
+  }
 }
 
-.btn-secondary {
-  background-color: var(--color-soft);
-  color: var(--color-ink);
-  border: 1px solid var(--color-border);
-  transition: all 0.15s ease-in-out;
+@keyframes sparkleSpin {
+  0% {
+    transform: rotate(0deg) scale(0.75);
+    opacity: 0.5;
+  }
+  50% {
+    transform: rotate(180deg) scale(1.15);
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(360deg) scale(0.75);
+    opacity: 0.5;
+  }
 }
 
-.btn-secondary:hover {
-  background-color: #E6E0D4;
+@keyframes progressFill {
+  0% {
+    width: 0%;
+  }
+  100% {
+    width: 100%;
+  }
 }
 
-/* Subtle, restrained shadow for layered cards and modals */
-.shadow-curated {
-  box-shadow: 0 4px 20px -2px rgba(32, 42, 53, 0.05), 0 2px 6px -1px rgba(32, 42, 53, 0.03);
+@keyframes marqueeScroll {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
 }
 
-.shadow-curated-lg {
-  box-shadow: 0 12px 32px -4px rgba(32, 42, 53, 0.08), 0 4px 12px -2px rgba(32, 42, 53, 0.04);
+@keyframes float3d {
+  0%, 100% {
+    transform: translateY(0px) rotateZ(0deg);
+  }
+  50% {
+    transform: translateY(-9px) rotateZ(1deg);
+  }
 }
 
-/* Custom restrained scrollbars */
+@keyframes float3dReverse {
+  0%, 100% {
+    transform: translateY(0px) rotateZ(0deg);
+  }
+  50% {
+    transform: translateY(8px) rotateZ(-1.2deg);
+  }
+}
+
+.animate-logo-reveal {
+  animation: logoReveal 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-sparkle-spin {
+  animation: sparkleSpin 3.6s linear infinite;
+}
+
+.animate-progress-fill {
+  animation: progressFill 1.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 28s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+.animate-float-3d {
+  animation: float3d 5.5s ease-in-out infinite;
+}
+
+.animate-float-3d-reverse {
+  animation: float3dReverse 6.2s ease-in-out infinite;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+/* Custom scrollbars */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
 }
 
 ::-webkit-scrollbar-track {
@@ -99,10 +190,10 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #D8D2C6;
-  border-radius: 3px;
+  background: #d8cfc7;
+  border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #C4BDAF;
+  background: #ff4a1c;
 }

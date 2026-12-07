@@ -13,7 +13,7 @@ export default function TermsPage() {
           <section className="space-y-1.5">
             <h2 className="text-base font-bold text-[#202A35]">1. Nature of the Platform</h2>
             <p>
-              EventLy operates as an application-first commercial stall aggregator and discovery marketplace connecting independent event organizers with commercial and artisan vendors across India.
+              Event.updates operates as an application-first commercial stall aggregator and discovery marketplace connecting verified commercial and artisan vendors across India.
             </p>
           </section>
 

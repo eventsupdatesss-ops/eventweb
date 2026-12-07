@@ -14,6 +14,8 @@ import type {
   Profile,
   OrganizerProfile,
   VendorProfile,
+  VendorRegistration,
+  VendorProduct,
   NotificationItem,
   AdminAuditLog
 } from '@/types/database';
@@ -26,11 +28,19 @@ export function isSupabaseConfigured(): boolean {
   );
 }
 
+export function isSupabaseServiceConfigured(): boolean {
+  return Boolean(
+    isSupabaseConfigured() &&
+    process.env.SUPABASE_SERVICE_ROLE_KEY &&
+    !process.env.SUPABASE_SERVICE_ROLE_KEY.includes('your-supabase-service-role-key')
+  );
+}
+
 // In-Memory Seed Storage for Immediate Sandbox / Demo Verification
 const DEMO_PROFILES: Profile[] = [
   {
     id: '00000000-0000-0000-0000-000000000001',
-    full_name: 'EventLy System Admin',
+    full_name: 'Event.updates System Admin',
     phone: '+919876543210',
     role: 'admin',
     created_at: new Date().toISOString(),
@@ -78,341 +88,50 @@ const DEMO_VENDOR: VendorProfile = {
   updated_at: new Date().toISOString(),
 };
 
-let inMemoryEvents: EventItem[] = [
-  {
-    id: '33333333-3333-3333-3333-333333333333',
-    organizer_id: '11111111-1111-1111-1111-111111111111',
-    title: 'Bengaluru Spring Artisan & Flea Festival 2026',
-    description: 'Join the premier cultural and lifestyle exhibition featuring 80+ curated indie makers, craft food pop-ups, artisanal fashion, and live acoustic music across 3 vibrant days.',
-    event_category: 'Flea Market & Craft Expo',
-    venue_name: 'Jaymahal Palace Exhibition Grounds',
-    address: '1, Jayamahal Road, near Cantonment Railway Station',
-    city: 'Bengaluru',
-    state: 'Karnataka',
-    country: 'India',
-    starts_at: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString(),
-    ends_at: new Date(Date.now() + 16 * 24 * 60 * 60 * 1000).toISOString(),
-    expected_footfall: 8500,
-    terms_text: 'Standard electricity (1 socket, 5A) included. No plastic bags allowed. Setup strictly between 7:00 AM - 9:30 AM on Day 1. Stall spaces are allocated on first-approved first-paid basis.',
-    review_status: 'approved',
-    publication_status: 'published',
-    rejection_reason: null,
-    submitted_at: new Date().toISOString(),
-    published_at: new Date().toISOString(),
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString(),
-  },
-  {
-    id: '33333333-3333-3333-3333-333333333334',
-    organizer_id: '11111111-1111-1111-1111-111111111111',
-    title: 'Mumbai Gourmet Food & Beverage Bazaar',
-    description: 'A curated weekend food festival showcasing organic artisanal bakeries, cold-brew coffee roasters, craft confectionery, and small-batch packaged sauces.',
-    event_category: 'Food & Beverage',
-    venue_name: 'Bandra Fort Amphitheatre Grounds',
-    address: 'Byramji Jeejeebhoy Road, Bandra West',
-    city: 'Mumbai',
-    state: 'Maharashtra',
-    country: 'India',
-    starts_at: new Date(Date.now() + 21 * 24 * 60 * 60 * 1000).toISOString(),
-    ends_at: new Date(Date.now() + 22 * 24 * 60 * 60 * 1000).toISOString(),
-    expected_footfall: 12000,
-    terms_text: 'FSSAI registration mandatory for all food and beverage stalls. Wet waste segregation strictly enforced. Fire safety equipment provided.',
-    review_status: 'approved',
-    publication_status: 'published',
-    rejection_reason: null,
-    submitted_at: new Date().toISOString(),
-    published_at: new Date().toISOString(),
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString(),
-  },
-  {
-    id: '33333333-3333-3333-3333-333333333335',
-    organizer_id: '11111111-1111-1111-1111-111111111111',
-    title: 'Delhi Winter Handloom & Sustainable Fashion Expo',
-    description: 'An exclusive exhibition of Khadi weavers, natural indigo dyers, sustainable footwear, and brass jewelry designers from across India.',
-    event_category: 'Apparel & Sustainable Fashion',
-    venue_name: 'Dilli Haat INA',
-    address: 'Sri Aurobindo Marg, Laxmi Bai Nagar',
-    city: 'New Delhi',
-    state: 'Delhi',
-    country: 'India',
-    starts_at: new Date(Date.now() + 28 * 24 * 60 * 60 * 1000).toISOString(),
-    ends_at: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
-    expected_footfall: 15000,
-    terms_text: 'All textiles must be handwoven or verified sustainable. Billing machine or QR code mandatory.',
-    review_status: 'approved',
-    publication_status: 'published',
-    rejection_reason: null,
-    submitted_at: new Date().toISOString(),
-    published_at: new Date().toISOString(),
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString(),
-  },
-  {
-    id: '33333333-3333-3333-3333-333333333336',
-    organizer_id: '11111111-1111-1111-1111-111111111111',
-    title: 'Goa Sunset Beach Flea & Indie Pop-Up',
-    description: 'Beachfront open-air flea market featuring coastal boho apparel, shell jewelry, indie vinyl records, and tropical craft mocktails.',
-    event_category: 'Flea Market & Craft Expo',
-    venue_name: 'Anjuna Flea Grounds, South Anjuna',
-    address: 'Anjuna Beach Coastal Road',
-    city: 'Goa',
-    state: 'Goa',
-    country: 'India',
-    starts_at: new Date(Date.now() + 35 * 24 * 60 * 60 * 1000).toISOString(),
-    ends_at: new Date(Date.now() + 37 * 24 * 60 * 60 * 1000).toISOString(),
-    expected_footfall: 6200,
-    terms_text: 'Eco-friendly biodegradable packaging only. Sound curfew strictly at 10:00 PM as per coastal regulation zone norms.',
-    review_status: 'pending_review',
-    publication_status: 'unpublished',
-    rejection_reason: null,
-    submitted_at: new Date(Date.now() - 4 * 3600 * 1000).toISOString(),
-    published_at: null,
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString(),
-  }
-];
+const inMemoryEvents: EventItem[] = [];
 
-let inMemoryStallTypes: EventStallType[] = [
-  {
-    id: '44444444-4444-4444-4444-444444444441',
-    event_id: '33333333-3333-3333-3333-333333333333',
-    name: 'Standard Artisan Stall (6x6 ft)',
-    description: 'Covered canopy stall with 1 table, 2 chairs, and 5A lighting socket. Best for ceramics, apparel, jewelry, and prints.',
-    vendor_category: 'Handmade / Lifestyle',
-    price_paise: 1200000, // ₹12,000
-    currency: 'INR',
-    total_capacity: 40,
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString(),
-  },
-  {
-    id: '44444444-4444-4444-4444-444444444442',
-    event_id: '33333333-3333-3333-3333-333333333333',
-    name: 'Corner Premium Canopy (10x10 ft)',
-    description: 'Two-sided open high-traffic corner spot with 2 tables, 4 chairs, and 15A power plug. Best for live workshops or food pop-ups.',
-    vendor_category: 'Gourmet Food / Premium Brand',
-    price_paise: 2500000, // ₹25,000
-    currency: 'INR',
-    total_capacity: 15,
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString(),
-  },
-  {
-    id: '44444444-4444-4444-4444-444444444443',
-    event_id: '33333333-3333-3333-3333-333333333334',
-    name: 'Gourmet Tasting Stall (8x8 ft)',
-    description: 'Dedicated food grade stall with wash basin access and grease disposal.',
-    vendor_category: 'Food & Beverage',
-    price_paise: 1800000, // ₹18,000
-    currency: 'INR',
-    total_capacity: 30,
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString(),
-  },
-  {
-    id: '44444444-4444-4444-4444-444444444444',
-    event_id: '33333333-3333-3333-3333-333333333335',
-    name: 'Handloom Pavilion Stall (8x8 ft)',
-    description: 'Fabric hanging rods and spotlights included.',
-    vendor_category: 'Apparel & Sustainable Fashion',
-    price_paise: 1500000, // ₹15,000
-    currency: 'INR',
-    total_capacity: 25,
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString(),
-  },
-  {
-    id: '44444444-4444-4444-4444-444444444445',
-    event_id: '33333333-3333-3333-3333-333333333336',
-    name: 'Beachside Artisan Gazebo (10x10 ft)',
-    description: 'Weatherproof sea-breeze shaded canopy, spotlights, and wooden display shelving.',
-    vendor_category: 'Handmade / Lifestyle',
-    price_paise: 2000000, // ₹20,000
-    currency: 'INR',
-    total_capacity: 20,
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString(),
-  }
-];
+const inMemoryStallTypes: EventStallType[] = [];
 
-let inMemoryApplications: Application[] = [
-  {
-    id: '55555555-5555-5555-5555-555555555551',
-    event_id: '33333333-3333-3333-3333-333333333333',
-    vendor_id: '22222222-2222-2222-2222-222222222222',
-    stall_type_id: '44444444-4444-4444-4444-444444444441',
-    quantity: 1,
-    message: 'We will be displaying our new stoneware mug collection and glazed terracotta planters.',
-    status: 'approved',
-    decision_by: '00000000-0000-0000-0000-000000000002',
-    decision_at: new Date(Date.now() - 5 * 60 * 1000).toISOString(),
-    decision_reason: 'Great product fit for the artisan flea market.',
-    created_at: new Date(Date.now() - 3600000).toISOString(),
-    updated_at: new Date().toISOString(),
-  },
-  {
-    id: '55555555-5555-5555-5555-555555555552',
-    event_id: '33333333-3333-3333-3333-333333333334',
-    vendor_id: '22222222-2222-2222-2222-222222222222',
-    stall_type_id: '44444444-4444-4444-4444-444444444443',
-    quantity: 1,
-    message: 'We will be setting up a live artisanal coffee and handmade mug pairing booth.',
-    status: 'pending',
-    decision_by: null,
-    decision_at: null,
-    decision_reason: null,
-    created_at: new Date(Date.now() - 1200000).toISOString(),
-    updated_at: new Date().toISOString(),
-  },
-  {
-    id: '55555555-5555-5555-5555-555555555553',
-    event_id: '33333333-3333-3333-3333-333333333335',
-    vendor_id: '22222222-2222-2222-2222-222222222222',
-    stall_type_id: '44444444-4444-4444-4444-444444444444',
-    quantity: 1,
-    message: 'Displaying hand-printed organic indigo textiles and artisanal brass pottery.',
-    status: 'approved',
-    decision_by: '00000000-0000-0000-0000-000000000002',
-    decision_at: new Date(Date.now() - 2 * 86400000).toISOString(),
-    decision_reason: 'Excellent match for the sustainable fashion expo.',
-    created_at: new Date(Date.now() - 3 * 86400000).toISOString(),
-    updated_at: new Date().toISOString(),
-  }
-];
+const inMemoryApplications: Application[] = [];
 
-let inMemoryBookings: Booking[] = [
-  {
-    id: '66666666-6666-6666-6666-666666666661',
-    application_id: '55555555-5555-5555-5555-555555555551',
-    vendor_id: '22222222-2222-2222-2222-222222222222',
-    event_id: '33333333-3333-3333-3333-333333333333',
-    stall_type_id: '44444444-4444-4444-4444-444444444441',
-    quantity: 1,
-    unit_price_paise: 1200000,
-    total_amount_paise: 1200000,
-    currency: 'INR',
-    status: 'pending_payment',
-    hold_expires_at: new Date(Date.now() + 25 * 60 * 1000).toISOString(), // 25 mins remaining
-    confirmed_at: null,
-    cancelled_at: null,
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString(),
-  },
-  {
-    id: '66666666-6666-6666-6666-666666666662',
-    application_id: '55555555-5555-5555-5555-555555555553',
-    vendor_id: '22222222-2222-2222-2222-222222222222',
-    event_id: '33333333-3333-3333-3333-333333333335',
-    stall_type_id: '44444444-4444-4444-4444-444444444444',
-    quantity: 1,
-    unit_price_paise: 1500000,
-    total_amount_paise: 1500000,
-    currency: 'INR',
-    status: 'confirmed',
-    hold_expires_at: new Date(Date.now() - 86400000).toISOString(),
-    confirmed_at: new Date(Date.now() - 86400000).toISOString(),
-    cancelled_at: null,
-    created_at: new Date(Date.now() - 2 * 86400000).toISOString(),
-    updated_at: new Date(Date.now() - 86400000).toISOString(),
-  },
-  {
-    id: '66666666-6666-6666-6666-666666666663',
-    application_id: '55555555-5555-5555-5555-555555555551',
-    vendor_id: '22222222-2222-2222-2222-222222222222',
-    event_id: '33333333-3333-3333-3333-333333333333',
-    stall_type_id: '44444444-4444-4444-4444-444444444441',
-    quantity: 1,
-    unit_price_paise: 1200000,
-    total_amount_paise: 1200000,
-    currency: 'INR',
-    status: 'confirmed',
-    hold_expires_at: new Date(Date.now() - 10 * 86400000).toISOString(),
-    confirmed_at: new Date(Date.now() - 10 * 86400000).toISOString(),
-    cancelled_at: null,
-    created_at: new Date(Date.now() - 11 * 86400000).toISOString(),
-    updated_at: new Date().toISOString(),
-  }
-];
+const inMemoryBookings: Booking[] = [];
 
-let inMemoryPayments: Payment[] = [
-  {
-    id: 'pay_sim_confirmed_001',
-    booking_id: '66666666-6666-6666-6666-666666666662',
-    provider: 'razorpay',
-    provider_order_id: 'order_sim_delhi_exp',
-    provider_payment_id: 'pay_sim_9823748234',
-    amount_paise: 1500000,
-    currency: 'INR',
-    status: 'succeeded',
-    idempotency_key: 'pay_sim_9823748234',
-    paid_at: new Date(Date.now() - 86400000).toISOString(),
-    failure_reason: null,
-    created_at: new Date(Date.now() - 86400000).toISOString(),
-    updated_at: new Date(Date.now() - 86400000).toISOString(),
-  },
-  {
-    id: 'pay_sim_confirmed_002',
-    booking_id: '66666666-6666-6666-6666-666666666663',
-    provider: 'razorpay',
-    provider_order_id: 'order_sim_bengaluru_ref',
-    provider_payment_id: 'pay_sim_1192837465',
-    amount_paise: 1200000,
-    currency: 'INR',
-    status: 'succeeded',
-    idempotency_key: 'pay_sim_1192837465',
-    paid_at: new Date(Date.now() - 10 * 86400000).toISOString(),
-    failure_reason: null,
-    created_at: new Date(Date.now() - 10 * 86400000).toISOString(),
-    updated_at: new Date().toISOString(),
-  }
-];
+const inMemoryPayments: Payment[] = [];
 
-let inMemoryRefunds: RefundRequest[] = [
-  {
-    id: '88888888-8888-8888-8888-888888888881',
-    booking_id: '66666666-6666-6666-6666-666666666663',
-    payment_id: 'pay_sim_confirmed_002',
-    requested_by: '00000000-0000-0000-0000-000000000003',
-    reason: 'Emergency artisan travel conflict - sudden unavoidable logistics delay prevents traveling to Bengaluru on-site.',
-    status: 'requested',
-    amount_paise: 1200000,
-    reviewed_by: null,
-    reviewed_at: null,
-    rejection_reason: null,
-    provider_refund_id: null,
-    created_at: new Date(Date.now() - 6 * 3600 * 1000).toISOString(),
-    updated_at: new Date(Date.now() - 6 * 3600 * 1000).toISOString(),
-  }
-];
+const inMemoryRefunds: RefundRequest[] = [];
 
-let inMemoryNotifications: NotificationItem[] = [
-  {
-    id: '77777777-7777-7777-7777-777777777771',
-    recipient_id: '00000000-0000-0000-0000-000000000003',
-    title: 'Application Approved!',
-    message: 'Your application for "Standard Artisan Stall (6x6 ft)" at Bengaluru Spring Artisan Festival has been approved. Please complete payment within 30 minutes to reserve your stall.',
-    type: 'application_approved',
-    related_entity_type: 'booking',
-    related_entity_id: '66666666-6666-6666-6666-666666666661',
-    read: false,
-    delivery_status: 'in_app',
-    created_at: new Date().toISOString(),
-  },
-  {
-    id: '77777777-7777-7777-7777-777777777772',
-    recipient_id: '00000000-0000-0000-0000-000000000003',
-    title: 'Pass Issued - Delhi Winter Handloom Expo',
-    message: 'Payment verified. Your official Digital Stall Pass #66666666-6666 is ready for presentation during setup.',
-    type: 'booking_confirmed',
-    related_entity_type: 'booking',
-    related_entity_id: '66666666-6666-6666-6666-666666666662',
-    read: true,
-    delivery_status: 'in_app',
-    created_at: new Date(Date.now() - 86400000).toISOString(),
-  }
-];
-let inMemoryAuditLogs: AdminAuditLog[] = [];
+const inMemoryNotifications: NotificationItem[] = [];
+const inMemoryAuditLogs: AdminAuditLog[] = [];
+
+interface VendorAccountRecord {
+  id: string;
+  vendor_name: string;
+  email: string | null;
+  contact_phone: string | null;
+  last_login_at: string;
+}
+
+interface SandboxVendorStore {
+  vendorAccounts: VendorAccountRecord[];
+  vendorRegistrations: VendorRegistration[];
+  vendorProducts: VendorProduct[];
+}
+
+const globalForSandbox = globalThis as unknown as {
+  __eventUpdatesSandboxStore?: SandboxVendorStore;
+};
+
+if (!globalForSandbox.__eventUpdatesSandboxStore) {
+  globalForSandbox.__eventUpdatesSandboxStore = {
+    vendorAccounts: [],
+    vendorRegistrations: [],
+    vendorProducts: [],
+  };
+}
+
+const inMemoryVendorAccounts = globalForSandbox.__eventUpdatesSandboxStore.vendorAccounts;
+const inMemoryVendorRegistrations = globalForSandbox.__eventUpdatesSandboxStore.vendorRegistrations;
+const inMemoryVendorProducts = globalForSandbox.__eventUpdatesSandboxStore.vendorProducts;
 
 // ==============================================================================
 // DOMAIN SERVICES
@@ -837,5 +556,503 @@ export const DataService = {
     }
     event.updated_at = new Date().toISOString();
     return event;
-  }
+  },
+
+  async upsertVendorAccountLogin(input: {
+    vendor_name: string;
+    email?: string | null;
+    contact_phone?: string | null;
+  }): Promise<{ id: string }> {
+    const normalizedEmail = input.email ? input.email.trim().toLowerCase() : null;
+    const normalizedPhone = input.contact_phone ? input.contact_phone.trim() : null;
+    const now = new Date().toISOString();
+
+    if (isSupabaseServiceConfigured()) {
+      const admin = createAdminSupabaseClient();
+
+      if (normalizedEmail) {
+        const { data: existingByEmail } = await admin
+          .from('vendor_accounts')
+          .select('id')
+          .eq('email', normalizedEmail)
+          .maybeSingle();
+
+        if (existingByEmail?.id) {
+          await admin
+            .from('vendor_accounts')
+            .update({
+              vendor_name: input.vendor_name.trim(),
+              contact_phone: normalizedPhone || undefined,
+              last_login_at: now,
+              updated_at: now,
+            })
+            .eq('id', existingByEmail.id);
+          return { id: existingByEmail.id };
+        }
+      }
+
+      if (normalizedPhone) {
+        const { data: existingByPhone } = await admin
+          .from('vendor_accounts')
+          .select('id')
+          .eq('contact_phone', normalizedPhone)
+          .maybeSingle();
+
+        if (existingByPhone?.id) {
+          await admin
+            .from('vendor_accounts')
+            .update({
+              vendor_name: input.vendor_name.trim(),
+              email: normalizedEmail || undefined,
+              last_login_at: now,
+              updated_at: now,
+            })
+            .eq('id', existingByPhone.id);
+          return { id: existingByPhone.id };
+        }
+      }
+
+      const { data: inserted, error } = await admin
+        .from('vendor_accounts')
+        .insert({
+          vendor_name: input.vendor_name.trim(),
+          email: normalizedEmail,
+          contact_phone: normalizedPhone,
+          last_login_at: now,
+          created_at: now,
+          updated_at: now,
+        })
+        .select('id')
+        .single();
+
+      if (!error && inserted?.id) {
+        return { id: inserted.id };
+      }
+    }
+
+    const cleanPhone = normalizedPhone ? normalizedPhone.replace(/\D/g, '') : '';
+    const existingIdx = inMemoryVendorAccounts.findIndex(
+      (a) =>
+        (normalizedEmail && a.email === normalizedEmail) ||
+        (cleanPhone && (a.contact_phone || '').replace(/\D/g, '') === cleanPhone)
+    );
+
+    if (existingIdx >= 0) {
+      inMemoryVendorAccounts[existingIdx] = {
+        ...inMemoryVendorAccounts[existingIdx],
+        vendor_name: input.vendor_name.trim(),
+        email: normalizedEmail || inMemoryVendorAccounts[existingIdx].email,
+        contact_phone: normalizedPhone || inMemoryVendorAccounts[existingIdx].contact_phone,
+        last_login_at: now,
+      };
+      return { id: inMemoryVendorAccounts[existingIdx].id };
+    }
+
+    const newAcc: VendorAccountRecord = {
+      id: `vendor_${Buffer.from(normalizedEmail || normalizedPhone || input.vendor_name).toString('hex').slice(0, 24)}`,
+      vendor_name: input.vendor_name.trim(),
+      email: normalizedEmail,
+      contact_phone: normalizedPhone,
+      last_login_at: now,
+    };
+    inMemoryVendorAccounts.push(newAcc);
+    return { id: newAcc.id };
+  },
+
+  async findVendorAccountByContact(
+    email?: string | null,
+    phone?: string | null
+  ): Promise<VendorAccountRecord | null> {
+    const normalizedEmail = email ? email.trim().toLowerCase() : null;
+    const cleanPhone = (phone || '').replace(/\D/g, '');
+
+    if (isSupabaseServiceConfigured()) {
+      const admin = createAdminSupabaseClient();
+      if (normalizedEmail) {
+        const { data } = await admin
+          .from('vendor_accounts')
+          .select('id, vendor_name, email, contact_phone, last_login_at')
+          .eq('email', normalizedEmail)
+          .maybeSingle();
+        if (data) return data as VendorAccountRecord;
+      }
+      if (phone && cleanPhone) {
+        const { data } = await admin
+          .from('vendor_accounts')
+          .select('id, vendor_name, email, contact_phone, last_login_at')
+          .eq('contact_phone', phone.trim())
+          .maybeSingle();
+        if (data) return data as VendorAccountRecord;
+      }
+    }
+
+    return (
+      inMemoryVendorAccounts.find(
+        (a) =>
+          (normalizedEmail && a.email === normalizedEmail) ||
+          (cleanPhone && (a.contact_phone || '').replace(/\D/g, '') === cleanPhone)
+      ) || null
+    );
+  },
+
+  async getVendorRegistrationByContact(email?: string | null, phone?: string | null): Promise<VendorRegistration | null> {
+    if (email) {
+      const byEmail = await this.getVendorRegistrationByEmail(email);
+      if (byEmail) return byEmail;
+    }
+    const cleanPhone = (phone || '').replace(/\D/g, '');
+    if (!cleanPhone) return null;
+
+    if (isSupabaseServiceConfigured()) {
+      const admin = createAdminSupabaseClient();
+      const { data: reg } = await admin
+        .from('vendor_registrations')
+        .select('*')
+        .eq('contact_phone', phone!.trim())
+        .maybeSingle();
+
+      if (reg) {
+        const { data: products } = await admin
+          .from('vendor_products')
+          .select('*')
+          .eq('vendor_registration_id', reg.id)
+          .order('display_order', { ascending: true });
+
+        return {
+          ...(reg as VendorRegistration),
+          products: (products as VendorProduct[]) || [],
+        };
+      }
+    }
+
+    const found = inMemoryVendorRegistrations.find(
+      (r) => r.contact_phone.replace(/\D/g, '') === cleanPhone
+    );
+    if (!found) return null;
+
+    return {
+      ...found,
+      products: inMemoryVendorProducts
+        .filter((p) => p.vendor_registration_id === found.id)
+        .sort((a, b) => a.display_order - b.display_order),
+    };
+  },
+
+  // ============================================================================
+  // VENDOR ONBOARDING (KYC, AADHAAR, SHOP LOCATION, PRODUCTS & IMAGES)
+  // ============================================================================
+  async getVendorRegistrationByEmail(email: string): Promise<VendorRegistration | null> {
+    const normalizedEmail = email.trim().toLowerCase();
+
+    if (isSupabaseServiceConfigured()) {
+      const admin = createAdminSupabaseClient();
+      const { data: reg, error } = await admin
+        .from('vendor_registrations')
+        .select('*')
+        .eq('email', normalizedEmail)
+        .maybeSingle();
+
+      if (!error && reg) {
+        const { data: products } = await admin
+          .from('vendor_products')
+          .select('*')
+          .eq('vendor_registration_id', reg.id)
+          .order('display_order', { ascending: true });
+
+        return {
+          ...(reg as VendorRegistration),
+          products: (products as VendorProduct[]) || [],
+        };
+      }
+    }
+
+    const found = inMemoryVendorRegistrations.find(
+      (r) => r.email.toLowerCase() === normalizedEmail
+    );
+    if (!found) return null;
+
+    return {
+      ...found,
+      products: inMemoryVendorProducts
+        .filter((p) => p.vendor_registration_id === found.id)
+        .sort((a, b) => a.display_order - b.display_order),
+    };
+  },
+
+  async getAllVendorRegistrations(): Promise<VendorRegistration[]> {
+    if (isSupabaseServiceConfigured()) {
+      const admin = createAdminSupabaseClient();
+      const { data: regs, error } = await admin
+        .from('vendor_registrations')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (!error && regs) {
+        const { data: allProducts } = await admin
+          .from('vendor_products')
+          .select('*')
+          .order('display_order', { ascending: true });
+
+        const productsByReg = new Map<string, VendorProduct[]>();
+        ((allProducts as VendorProduct[]) || []).forEach((p) => {
+          const arr = productsByReg.get(p.vendor_registration_id) || [];
+          arr.push(p);
+          productsByReg.set(p.vendor_registration_id, arr);
+        });
+
+        return (regs as VendorRegistration[]).map((r) => ({
+          ...r,
+          products: productsByReg.get(r.id) || [],
+        }));
+      }
+    }
+
+    return inMemoryVendorRegistrations
+      .slice()
+      .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
+      .map((r) => ({
+        ...r,
+        products: inMemoryVendorProducts
+          .filter((p) => p.vendor_registration_id === r.id)
+          .sort((a, b) => a.display_order - b.display_order),
+      }));
+  },
+
+  async upsertVendorRegistration(input: {
+    user_id?: string | null;
+    vendor_name: string;
+    email: string;
+    business_name: string;
+    business_category: string;
+    contact_phone: string;
+    shop_location: string;
+    city: string;
+    state: string;
+    pincode: string;
+    gst_or_fssai?: string | null;
+    business_description?: string | null;
+    aadhar_number: string;
+    aadhar_card_path?: string | null;
+    aadhar_card_url?: string | null;
+    products: Array<{
+      name: string;
+      category: string;
+      price_paise: number;
+      description?: string | null;
+      image_path?: string | null;
+      image_url?: string | null;
+    }>;
+  }): Promise<{ registration: VendorRegistration; persistedTo: 'supabase' | 'sandbox' }> {
+    const normalizedEmail = input.email.trim().toLowerCase();
+    const now = new Date().toISOString();
+
+    if (isSupabaseServiceConfigured()) {
+      const admin = createAdminSupabaseClient();
+
+      const { data: existing } = await admin
+        .from('vendor_registrations')
+        .select('id')
+        .eq('email', normalizedEmail)
+        .maybeSingle();
+
+      const regPayload = {
+        user_id: input.user_id || null,
+        vendor_name: input.vendor_name.trim(),
+        email: normalizedEmail,
+        business_name: input.business_name.trim(),
+        business_category: input.business_category.trim(),
+        contact_phone: input.contact_phone.trim(),
+        shop_location: input.shop_location.trim(),
+        city: input.city.trim(),
+        state: input.state.trim(),
+        pincode: input.pincode.trim(),
+        gst_or_fssai: input.gst_or_fssai?.trim() || null,
+        business_description: input.business_description?.trim() || null,
+        aadhar_number: input.aadhar_number.replace(/\s+/g, ''),
+        aadhar_card_path: input.aadhar_card_path || null,
+        aadhar_card_url: input.aadhar_card_url || null,
+        verification_status: 'pending_review',
+        updated_at: now,
+      };
+
+      let savedReg: VendorRegistration;
+      if (existing?.id) {
+        const { data, error } = await admin
+          .from('vendor_registrations')
+          .update(regPayload)
+          .eq('id', existing.id)
+          .select('*')
+          .single();
+        if (error) throw new Error(`SUPABASE_SAVE_FAILED: ${error.message}`);
+        savedReg = data as VendorRegistration;
+        await admin.from('vendor_products').delete().eq('vendor_registration_id', existing.id);
+      } else {
+        const { data, error } = await admin
+          .from('vendor_registrations')
+          .insert({ ...regPayload, created_at: now })
+          .select('*')
+          .single();
+        if (error) throw new Error(`SUPABASE_SAVE_FAILED: ${error.message}`);
+        savedReg = data as VendorRegistration;
+      }
+
+      let savedProducts: VendorProduct[] = [];
+      if (input.products.length > 0) {
+        const productRows = input.products.map((p, idx) => ({
+          vendor_registration_id: savedReg.id,
+          name: p.name.trim(),
+          category: p.category.trim(),
+          price_paise: Math.max(0, Math.round(p.price_paise)),
+          description: p.description?.trim() || null,
+          image_path: p.image_path || null,
+          image_url: p.image_url || null,
+          display_order: idx,
+          created_at: now,
+          updated_at: now,
+        }));
+
+        const { data: insertedProducts, error: prodError } = await admin
+          .from('vendor_products')
+          .insert(productRows)
+          .select('*');
+
+        if (prodError) throw new Error(`SUPABASE_PRODUCTS_SAVE_FAILED: ${prodError.message}`);
+        savedProducts = (insertedProducts as VendorProduct[]) || [];
+      }
+
+      return {
+        registration: {
+          ...(savedReg as VendorRegistration),
+          products: savedProducts,
+        },
+        persistedTo: 'supabase',
+      };
+    }
+
+    // In-Memory Sandbox Fallback
+    const existingIdx = inMemoryVendorRegistrations.findIndex(
+      (r) => r.email.toLowerCase() === normalizedEmail
+    );
+
+    const regId =
+      existingIdx >= 0 ? inMemoryVendorRegistrations[existingIdx].id : crypto.randomUUID();
+
+    const registration: VendorRegistration = {
+      id: regId,
+      user_id: input.user_id || null,
+      vendor_name: input.vendor_name.trim(),
+      email: normalizedEmail,
+      business_name: input.business_name.trim(),
+      business_category: input.business_category.trim(),
+      contact_phone: input.contact_phone.trim(),
+      shop_location: input.shop_location.trim(),
+      city: input.city.trim(),
+      state: input.state.trim(),
+      pincode: input.pincode.trim(),
+      gst_or_fssai: input.gst_or_fssai?.trim() || null,
+      business_description: input.business_description?.trim() || null,
+      aadhar_number: input.aadhar_number.replace(/\s+/g, ''),
+      aadhar_card_path: input.aadhar_card_path || null,
+      aadhar_card_url: input.aadhar_card_url || null,
+      verification_status: 'pending_review',
+      rejection_reason: null,
+      reviewed_by: null,
+      reviewed_at: null,
+      created_at: existingIdx >= 0 ? inMemoryVendorRegistrations[existingIdx].created_at : now,
+      updated_at: now,
+    };
+
+    if (existingIdx >= 0) {
+      inMemoryVendorRegistrations[existingIdx] = registration;
+    } else {
+      inMemoryVendorRegistrations.unshift(registration);
+    }
+
+    for (let i = inMemoryVendorProducts.length - 1; i >= 0; i--) {
+      if (inMemoryVendorProducts[i].vendor_registration_id === regId) {
+        inMemoryVendorProducts.splice(i, 1);
+      }
+    }
+
+    const createdProducts: VendorProduct[] = input.products.map((p, idx) => ({
+      id: crypto.randomUUID(),
+      vendor_registration_id: regId,
+      name: p.name.trim(),
+      category: p.category.trim(),
+      price_paise: Math.max(0, Math.round(p.price_paise)),
+      description: p.description?.trim() || null,
+      image_path: p.image_path || null,
+      image_url: p.image_url || null,
+      display_order: idx,
+      created_at: now,
+      updated_at: now,
+    }));
+
+    inMemoryVendorProducts.push(...createdProducts);
+
+    return {
+      registration: {
+        ...registration,
+        products: createdProducts,
+      },
+      persistedTo: 'sandbox',
+    };
+  },
+
+  async decideVendorRegistration(
+    registrationId: string,
+    decision: 'verified' | 'rejected',
+    reviewerId: string,
+    reason?: string
+  ): Promise<VendorRegistration> {
+    const now = new Date().toISOString();
+
+    if (isSupabaseServiceConfigured()) {
+      const admin = createAdminSupabaseClient();
+      const { data, error } = await admin
+        .from('vendor_registrations')
+        .update({
+          verification_status: decision,
+          reviewed_by: reviewerId,
+          reviewed_at: now,
+          rejection_reason: decision === 'rejected' ? reason || 'Verification declined' : null,
+          updated_at: now,
+        })
+        .eq('id', registrationId)
+        .select('*')
+        .single();
+
+      if (error || !data) {
+        throw new Error(error?.message || 'VENDOR_REGISTRATION_NOT_FOUND');
+      }
+
+      const { data: products } = await admin
+        .from('vendor_products')
+        .select('*')
+        .eq('vendor_registration_id', registrationId)
+        .order('display_order', { ascending: true });
+
+      return {
+        ...(data as VendorRegistration),
+        products: (products as VendorProduct[]) || [],
+      };
+    }
+
+    const idx = inMemoryVendorRegistrations.findIndex((r) => r.id === registrationId);
+    if (idx === -1) throw new Error('VENDOR_REGISTRATION_NOT_FOUND');
+
+    inMemoryVendorRegistrations[idx] = {
+      ...inMemoryVendorRegistrations[idx],
+      verification_status: decision,
+      reviewed_by: reviewerId,
+      reviewed_at: now,
+      rejection_reason: decision === 'rejected' ? reason || 'Verification declined' : null,
+      updated_at: now,
+    };
+
+    return {
+      ...inMemoryVendorRegistrations[idx],
+      products: inMemoryVendorProducts.filter((p) => p.vendor_registration_id === registrationId),
+    };
+  },
 };

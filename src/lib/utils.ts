@@ -58,3 +58,17 @@ export function formatDateOnly(isoString: string): string {
     year: 'numeric',
   }).format(date);
 }
+
+/**
+ * Resolve curated event cover photography for Chennai event formats
+ */
+export function getEventCoverImage(eventCategory?: string | null, eventId?: string | null): string {
+  const cat = (eventCategory || '').toLowerCase();
+  if (cat.includes('college') || eventId === '33333333-3333-3333-3333-333333333333') {
+    return '/images/event-college-fest.jpg';
+  }
+  if (cat.includes('apartment') || eventId === '33333333-3333-3333-3333-333333333334') {
+    return '/images/event-apartment-mela.jpg';
+  }
+  return '/images/hero-chennai-market.jpg';
+}

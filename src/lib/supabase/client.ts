@@ -10,7 +10,7 @@ export function createClient() {
   if (!supabaseUrl || !supabaseAnonKey) {
     if (typeof window !== 'undefined') {
       console.warn(
-        '[EventLy] Supabase client credentials are missing. Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY in your .env.local'
+        '[Event.updates] Supabase client credentials are missing. Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY in your .env.local'
       );
     }
   }

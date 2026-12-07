@@ -1,40 +1,60 @@
 // src/app/layout.tsx
 import type { Metadata } from 'next';
-import { Geist, Geist_Mono } from 'next/font/google';
+import {
+  Space_Grotesk,
+  Plus_Jakarta_Sans,
+  JetBrains_Mono,
+  Caveat,
+} from 'next/font/google';
 import './globals.css';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
+import { FloatingSocials } from '@/components/FloatingSocials';
+import { getSession } from '@/lib/auth';
 
-const geistSans = Geist({
-  variable: '--font-geist-sans',
+const spaceGrotesk = Space_Grotesk({
+  variable: '--font-display',
   subsets: ['latin'],
 });
 
-const geistMono = Geist_Mono({
-  variable: '--font-geist-mono',
+const jakartaSans = Plus_Jakarta_Sans({
+  variable: '--font-sans',
+  subsets: ['latin'],
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  variable: '--font-mono',
+  subsets: ['latin'],
+});
+
+const caveat = Caveat({
+  variable: '--font-hand',
   subsets: ['latin'],
 });
 
 export const metadata: Metadata = {
-  title: 'EventLy | Curated Event Stall Aggregator & Booking Platform',
+  title: 'Event.updates | Chennai Events, Pop-Ups & Stall Bookings',
   description:
-    'A curated marketplace connecting verified event organizers across India with artisanal and commercial stall vendors. Guaranteed inventory holds and secure Razorpay settlements.',
+    'Event.updates organizes vibrant events and curates stall spaces across colleges, gated apartments, tech parks, and weekend markets in Chennai.',
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const session = await getSession();
+
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${spaceGrotesk.variable} ${jakartaSans.variable} ${jetbrainsMono.variable} ${caveat.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-[#F7F5F0] text-[#202A35] font-sans selection:bg-[#B95335] selection:text-white">
-        <Navbar />
+      <body className="min-h-full flex flex-col bg-[#FAF7F4] text-[#0A0A0A] font-sans selection:bg-[#FF4A1C] selection:text-[#FFFFFF]">
+        <Navbar initialSession={session} />
         <main className="flex-1">{children}</main>
         <Footer />
+        <FloatingSocials />
       </body>
     </html>
   );

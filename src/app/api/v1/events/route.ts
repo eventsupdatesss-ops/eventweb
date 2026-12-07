@@ -19,54 +19,14 @@ export async function GET(request: Request) {
   }
 }
 
-export async function POST(request: Request) {
-  try {
-    const body = await request.json();
-
-    // Validation
-    if (!body.title || !body.venue_name || !body.city || !body.starts_at || !body.ends_at) {
-      return NextResponse.json(
-        { error: { code: 'INVALID_INPUT', message: 'Missing required event fields.' } },
-        { status: 400 }
-      );
-    }
-
-    if (new Date(body.ends_at) <= new Date(body.starts_at)) {
-      return NextResponse.json(
-        { error: { code: 'INVALID_DATES', message: 'Event end time must be after start time.' } },
-        { status: 422 }
-      );
-    }
-
-    const event = await DataService.createEvent(
-      {
-        organizer_id: body.organizer_id || '11111111-1111-1111-1111-111111111111',
-        title: body.title,
-        description: body.description || '',
-        event_category: body.event_category || 'Exhibition',
-        venue_name: body.venue_name,
-        address: body.address || '',
-        city: body.city,
-        state: body.state || 'State',
-        country: 'India',
-        starts_at: body.starts_at,
-        ends_at: body.ends_at,
-        expected_footfall: body.expected_footfall || 1000,
-        terms_text: body.terms_text || '',
-        review_status: 'pending_review',
-        publication_status: 'unpublished',
-        rejection_reason: null,
-        submitted_at: new Date().toISOString(),
-        published_at: null,
+export async function POST() {
+  return NextResponse.json(
+    {
+      error: {
+        code: 'ORGANIZER_PORTAL_OFF',
+        message: 'Organizer Portal is temporarily offline. Event creation is currently paused.',
       },
-      body.stall_types || []
-    );
-
-    return NextResponse.json({ data: event }, { status: 201 });
-  } catch (error: any) {
-    return NextResponse.json(
-      { error: { code: 'EVENT_CREATION_FAILED', message: error.message } },
-      { status: 500 }
-    );
-  }
+    },
+    { status: 503 }
+  );
 }

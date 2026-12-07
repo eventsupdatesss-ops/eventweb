@@ -1,7 +1,7 @@
 // src/app/events/[id]/page.tsx
 import { notFound } from 'next/navigation';
 import { DataService } from '@/services/dataService';
-import { formatPaiseToINR, formatDateTime } from '@/lib/utils';
+import { formatPaiseToINR, formatDateTime, getEventCoverImage } from '@/lib/utils';
 import { ApplyStallModal } from '@/components/events/ApplyStallModal';
 import { 
   Calendar, 
@@ -31,36 +31,43 @@ export default async function EventDetailPage({
 
   const stallTypes = await DataService.getStallTypesForEvent(id);
   const organizer = await DataService.getOrganizerProfile(event.organizer_id);
+  const coverImg = getEventCoverImage(event.event_category, event.id);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10">
-      {/* Editorial Header Banner */}
-      <div className="bg-[#FFFFFF] rounded-2xl border border-[#E5E0D7] p-8 sm:p-10 shadow-curated">
-        <div className="max-w-4xl space-y-4">
+      {/* Editorial Header Banner with Cover Photography */}
+      <div className="relative bg-[#0A0A0A] rounded-3xl border-2 border-[#0A0A0A] p-8 sm:p-12 shadow-ink overflow-hidden text-[#FFFFFF]">
+        <img
+          src={coverImg}
+          alt={event.title}
+          className="absolute inset-0 w-full h-full object-cover opacity-55"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#0A0A0A]/90 via-[#0A0A0A]/70 to-[#0A0A0A]/40" />
+        <div className="relative z-10 max-w-4xl space-y-4">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="px-2.5 py-1 rounded-md text-xs font-semibold bg-[#EFEAE1] text-[#64786B] border border-[#E5E0D7]">
+            <span className="px-3 py-1 rounded-full text-xs font-mono font-bold bg-[#D4FF00] text-[#0A0A0A] border border-[#0A0A0A]">
               {event.event_category}
             </span>
-            <span className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium bg-[#EFEAE1] text-[#287653] border border-[#E5E0D7]">
+            <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-mono font-bold bg-[#16A34A] text-[#FFFFFF]">
               <ShieldCheck className="w-3.5 h-3.5 mr-1" />
-              Verified Event Organizer
+              Verified Chennai Event
             </span>
           </div>
 
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[#202A35] leading-tight">
+          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-[#FFFFFF] leading-tight">
             {event.title}
           </h1>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 text-sm text-[#747B80]">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 text-sm text-[#EFEFEB]">
             <div className="flex items-center gap-2">
-              <Calendar className="w-4 h-4 text-[#B95335] shrink-0" />
-              <span className="text-[#202A35] font-medium">
+              <Calendar className="w-4 h-4 text-[#D4FF00] shrink-0" />
+              <span className="text-[#FFFFFF] font-semibold">
                 {formatDateTime(event.starts_at)} – {formatDateTime(event.ends_at)}
               </span>
             </div>
             <div className="flex items-center gap-2">
-              <MapPin className="w-4 h-4 text-[#B95335] shrink-0" />
-              <span className="text-[#202A35] font-medium">
+              <MapPin className="w-4 h-4 text-[#D4FF00] shrink-0" />
+              <span className="text-[#FFFFFF] font-semibold">
                 {event.venue_name}, {event.city}, {event.state}
               </span>
             </div>

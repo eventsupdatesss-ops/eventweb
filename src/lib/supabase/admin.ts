@@ -15,7 +15,7 @@ export function createAdminSupabaseClient() {
 
   if (!supabaseUrl || !serviceRoleKey) {
     console.warn(
-      '[EventLy Admin Client] Missing SUPABASE_SERVICE_ROLE_KEY or NEXT_PUBLIC_SUPABASE_URL.'
+      '[Event.updates Admin Client] Missing SUPABASE_SERVICE_ROLE_KEY or NEXT_PUBLIC_SUPABASE_URL.'
     );
   }
 

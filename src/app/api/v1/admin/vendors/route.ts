@@ -1,0 +1,25 @@
+// src/app/api/v1/admin/vendors/route.ts
+import { NextResponse } from 'next/server';
+import { getSession } from '@/lib/auth';
+import { DataService } from '@/services/dataService';
+
+export async function GET() {
+  try {
+    const session = await getSession();
+    if (!session || session.role !== 'admin') {
+      return NextResponse.json(
+        { error: { code: 'FORBIDDEN', message: 'Admin authentication required.' } },
+        { status: 403 }
+      );
+    }
+
+    const registrations = await DataService.getAllVendorRegistrations();
+    return NextResponse.json({ data: registrations });
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : 'Failed to fetch vendor registrations';
+    return NextResponse.json(
+      { error: { code: 'FETCH_VENDORS_FAILED', message } },
+      { status: 500 }
+    );
+  }
+}

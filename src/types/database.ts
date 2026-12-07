@@ -1,5 +1,5 @@
 // src/types/database.ts
-// Database Schema and Entity Types for EventLy Platform
+// Database Schema and Entity Types for Event.updates Platform
 
 export type UserRole = 'vendor' | 'organizer' | 'admin';
 
@@ -77,8 +77,59 @@ export interface VendorProfile {
   business_category: string;
   contact_phone: string;
   business_description: string | null;
+  owner_name?: string | null;
+  email?: string | null;
+  shop_location?: string | null;
+  city?: string | null;
+  state?: string | null;
+  pincode?: string | null;
+  aadhar_number?: string | null;
+  aadhar_card_url?: string | null;
+  onboarding_status?: 'draft' | 'pending_verification' | 'verified' | 'rejected';
   created_at: string;
   updated_at: string;
+}
+
+export type VendorVerificationStatus = 'pending_review' | 'verified' | 'rejected';
+
+export interface VendorProduct {
+  id: string;
+  vendor_registration_id: string;
+  name: string;
+  category: string;
+  price_paise: number;
+  description: string | null;
+  image_path: string | null;
+  image_url: string | null;
+  display_order: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface VendorRegistration {
+  id: string;
+  user_id: string | null;
+  vendor_name: string;
+  email: string;
+  business_name: string;
+  business_category: string;
+  contact_phone: string;
+  shop_location: string;
+  city: string;
+  state: string;
+  pincode: string;
+  gst_or_fssai: string | null;
+  business_description: string | null;
+  aadhar_number: string;
+  aadhar_card_path: string | null;
+  aadhar_card_url: string | null;
+  verification_status: VendorVerificationStatus;
+  rejection_reason: string | null;
+  reviewed_by: string | null;
+  reviewed_at: string | null;
+  created_at: string;
+  updated_at: string;
+  products?: VendorProduct[];
 }
 
 export interface OrganizerVerification {

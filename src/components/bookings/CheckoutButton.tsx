@@ -75,7 +75,7 @@ export function CheckoutButton({
         key: order.razorpay_key_id,
         amount: order.amount_paise,
         currency: order.currency,
-        name: 'EventLy Stall Booking',
+        name: 'Event.updates Stall Booking',
         description: `Booking #${bookingId.slice(0, 8)}`,
         order_id: order.razorpay_order_id,
         handler: async function (response: any) {
