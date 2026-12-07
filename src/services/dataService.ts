@@ -855,8 +855,20 @@ export const DataService = {
         .eq('email', normalizedEmail)
         .maybeSingle();
 
+      let resolvedUserId: string | null = null;
+      if (input.user_id) {
+        const { data: profileRow } = await admin
+          .from('profiles')
+          .select('id')
+          .eq('id', input.user_id)
+          .maybeSingle();
+        if (profileRow?.id) {
+          resolvedUserId = profileRow.id;
+        }
+      }
+
       const regPayload = {
-        user_id: input.user_id || null,
+        user_id: resolvedUserId,
         vendor_name: input.vendor_name.trim(),
         email: normalizedEmail,
         business_name: input.business_name.trim(),
