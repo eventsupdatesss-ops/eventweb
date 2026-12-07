@@ -43,16 +43,16 @@ export function Navbar({ initialSession }: { initialSession: SessionUser | null 
       <div className="absolute inset-0 bg-[#0A0A0A]/55 backdrop-blur-[2px] pointer-events-none" />
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-24">
+        <div className="flex items-center justify-between h-20 sm:h-24">
           {/* Enlarged Left Circular/Pill Brand Crest */}
           <Link
             href="/"
-            className="inline-flex items-center px-4 py-2 rounded-full bg-[#FFFFFF] border-2 border-[#0A0A0A] shadow-ink-sm hover:-translate-y-0.5 transition-transform"
+            className="inline-flex items-center px-3 sm:px-4 py-1.5 sm:py-2 rounded-full bg-[#FFFFFF] border-2 border-[#0A0A0A] shadow-ink-sm hover:-translate-y-0.5 transition-transform"
           >
             <img
               src="/brand/logo.png"
               alt="Event.updates unleashed"
-              className="h-11 sm:h-12 w-auto object-contain"
+              className="h-9 sm:h-12 w-auto object-contain"
             />
           </Link>
 

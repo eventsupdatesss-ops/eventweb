@@ -320,8 +320,16 @@ export function VendorOnboardingWizard({
             </a>
 
             <a
+              href="tel:+918610873714"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#FFFFFF] hover:bg-[#EFEFEB] text-[#0A0A0A] border-2 border-[#0A0A0A] text-xs font-extrabold transition-colors"
+            >
+              <Phone className="w-3.5 h-3.5" />
+              <span>Call +91 86108 73714</span>
+            </a>
+
+            <a
               href="tel:+919345877019"
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#FFFFFF] hover:bg-[#EFEFEB] text-[#0A0A0A] border-2 border-[#0A0A0A] text-xs font-extrabold transition-colors"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#FFFFFF] hover:bg-[#EFEFEB] text-[#0A0A0A] border-2 border-[#0A0A0A] text-xs font-extrabold transition-colors"
             >
               <Phone className="w-3.5 h-3.5" />
               <span>Call +91 93458 77019</span>

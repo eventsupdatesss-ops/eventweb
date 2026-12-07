@@ -52,29 +52,29 @@ export default async function HomePage() {
           }}
         />
 
-        <div className="relative z-10 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-10">
+        <div className="relative z-10 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-10 sm:py-16">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 sm:gap-10">
             {/* Left Editorial Headline & CTAs */}
-            <div className="max-w-xl space-y-5">
+            <div className="max-w-xl space-y-4 sm:space-y-5">
               <div className="inline-flex items-center gap-2 text-[11px] font-mono font-bold uppercase tracking-widest text-[#D4FF00]">
                 <span className="w-2.5 h-2.5 rounded-full bg-[#D4FF00] ring-4 ring-[#D4FF00]/25" />
                 <span>CHENNAI, UNLEASHED</span>
               </div>
 
-              <h1 className="text-5xl sm:text-6xl lg:text-[68px] font-black tracking-tight leading-[0.94] uppercase">
+              <h1 className="text-4xl sm:text-6xl lg:text-[68px] font-black tracking-tight leading-[0.96] sm:leading-[0.94] uppercase">
                 <span className="block text-[#FFFFFF]">MAKE A BIGGER</span>
                 <span className="block text-[#D4FF00] mt-1">MARK.</span>
               </h1>
 
-              <p className="text-base sm:text-lg text-[#E5E5E0] max-w-md leading-relaxed font-normal">
+              <p className="text-sm sm:text-lg text-[#E5E5E0] max-w-md leading-relaxed font-normal">
                 Curated markets. Direct stall bookings. A real crowd ready to discover your brand.
               </p>
 
               {/* Two Action Buttons matching reference */}
-              <div className="flex flex-wrap items-center gap-3.5 pt-1">
+              <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3 sm:gap-3.5 pt-1">
                 <Link
                   href={bookStallHref}
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg bg-[#D4FF00] hover:bg-[#FFFFFF] text-[#0A0A0A] font-extrabold text-xs sm:text-sm transition-all shadow-ink-sm"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg bg-[#D4FF00] hover:bg-[#FFFFFF] text-[#0A0A0A] font-extrabold text-xs sm:text-sm transition-all shadow-ink-sm"
                 >
                   <span>Book a stall</span>
                   <ArrowUpRight className="w-4 h-4" />
@@ -82,21 +82,21 @@ export default async function HomePage() {
 
                 <a
                   href="#formats"
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg bg-[#0A0A0A]/55 hover:bg-[#0A0A0A]/85 text-[#FFFFFF] border border-[#FFFFFF]/35 backdrop-blur-xs font-bold text-xs sm:text-sm transition-colors"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg bg-[#0A0A0A]/55 hover:bg-[#0A0A0A]/85 text-[#FFFFFF] border border-[#FFFFFF]/35 backdrop-blur-xs font-bold text-xs sm:text-sm transition-colors"
                 >
                   <span>Explore event formats</span>
                   <ArrowDown className="w-4 h-4" />
                 </a>
               </div>
 
-              <div className="pt-4 text-[10px] font-mono font-bold uppercase tracking-[0.18em] text-[#FFFFFF]/65">
+              <div className="pt-2 sm:pt-4 text-[10px] font-mono font-bold uppercase tracking-[0.16em] sm:tracking-[0.18em] text-[#FFFFFF]/65">
                 A BIGGER STAGE FOR INDEPENDENT BRANDS ACROSS CHENNAI.
               </div>
             </div>
 
             {/* Bottom-Right Tilted Acid-Lime Sticker Card */}
             <div className="self-start lg:self-end lg:mb-2">
-              <div className="relative bg-[#D4FF00] text-[#0A0A0A] border-2 border-[#0A0A0A] shadow-ink p-5 sm:p-6 w-52 sm:w-56 rotate-2 hover:rotate-0 transition-transform">
+              <div className="relative bg-[#D4FF00] text-[#0A0A0A] border-2 border-[#0A0A0A] shadow-ink p-4 sm:p-6 w-48 sm:w-56 rotate-2 hover:rotate-0 transition-transform">
                 <Sparkles className="w-4 h-4 text-[#FF3B1D] fill-[#FF3B1D] absolute top-3.5 right-3.5" />
                 <div className="text-xl sm:text-2xl font-black leading-[1.05] uppercase tracking-tight pr-4">
                   YOUR NEXT
@@ -130,10 +130,10 @@ export default async function HomePage() {
       {/* FIND YOUR KIND OF CROWD — 4 STAGGERED EDITORIAL PHOTO CARDS */}
       <section
         id="formats"
-        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-12 space-y-12 scroll-mt-24"
+        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 sm:pt-16 pb-8 sm:pb-12 space-y-8 sm:space-y-12 scroll-mt-24"
       >
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-          <h2 className="text-4xl sm:text-5xl font-black text-[#0A0A0A] tracking-tight leading-[0.98] uppercase max-w-md">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-6">
+          <h2 className="text-3xl sm:text-5xl font-black text-[#0A0A0A] tracking-tight leading-[0.98] uppercase max-w-md">
             FIND YOUR KIND OF CROWD.
           </h2>
           <p className="text-sm text-[#5C5C66] max-w-sm leading-relaxed">

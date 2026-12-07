@@ -2,7 +2,13 @@
 
 @layer base {
   html {
-    font-size: 17.5px;
+    font-size: 15.5px;
+  }
+
+  @media (min-width: 640px) {
+    html {
+      font-size: 17.5px;
+    }
   }
 
   @media (min-width: 1024px) {
@@ -33,6 +39,7 @@ body {
   color: var(--color-ink);
   -webkit-font-smoothing: antialiased;
   min-height: 100vh;
+  overflow-x: clip;
 }
 
 .font-hand {

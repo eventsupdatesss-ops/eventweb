@@ -5,8 +5,8 @@ import { MapPin, Phone } from 'lucide-react';
 export function Footer() {
   return (
     <footer className="bg-[#0A0A0A] text-[#B4B4BE] border-t-2 border-[#0A0A0A]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8 sm:gap-10">
           {/* Brand Info */}
           <div className="space-y-4 md:col-span-1">
             <Link
@@ -76,6 +76,15 @@ export function Footer() {
               Contact &amp; Connect
             </h4>
             <ul className="space-y-3 text-xs">
+              <li>
+                <a
+                  href="tel:+918610873714"
+                  className="inline-flex items-center gap-2 text-[#D4FF00] hover:text-[#FFFFFF] font-bold transition-colors"
+                >
+                  <Phone className="w-3.5 h-3.5 shrink-0" />
+                  <span>+91 86108 73714</span>
+                </a>
+              </li>
               <li>
                 <a
                   href="tel:+919345877019"
