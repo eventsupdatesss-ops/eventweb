@@ -7,9 +7,9 @@ import { isSupabaseConfigured, DataService } from '@/services/dataService';
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const role = body.role as 'vendor' | 'admin' | undefined;
+    const role = body.role as 'vendor' | 'organizer' | 'admin' | undefined;
 
-    if (!role || !['vendor', 'admin'].includes(role)) {
+    if (!role || !['vendor', 'organizer', 'admin'].includes(role)) {
       return NextResponse.json(
         { error: { code: 'INVALID_ROLE', message: 'Invalid portal role.' } },
         { status: 400 }
@@ -80,7 +80,80 @@ export async function POST(request: Request) {
       });
     }
 
-    // 2. Vendor Sign Up & Login
+    // 2. Organizer Sign Up & Login
+    if (role === 'organizer') {
+      const mode = body.mode === 'login' ? 'login' : 'signup';
+      const name = String(body.name || '').trim();
+      const orgName = String(body.organization_name || name || 'Organizer Studio').trim();
+      const email = String(body.email || '').trim().toLowerCase();
+      const phone = String(body.phone || '').trim();
+      const phoneDigits = phone.replace(/\D/g, '');
+
+      if (body.provider === 'google') {
+        const existingOrg =
+          email || phone
+            ? await DataService.getOrganizerAccountByContact(email || null, phone || null)
+            : null;
+        const orgEmail = existingOrg?.email || email || 'organizer@gmail.com';
+        const orgPerson = name || existingOrg?.contact_person || 'Organizer';
+        const orgPhone = phone || existingOrg?.contact_phone || '';
+
+        const account = await DataService.upsertOrganizerAccountLogin({
+          organization_name: existingOrg?.organization_name || `${orgPerson} Events`,
+          contact_person: orgPerson,
+          email: orgEmail,
+          contact_phone: orgPhone || null,
+        });
+
+        await setSessionCookie({
+          userId: account.id,
+          email: orgEmail,
+          phone: orgPhone || undefined,
+          name: orgPerson,
+          role: 'organizer',
+        });
+
+        return NextResponse.json({
+          data: { role: 'organizer', redirectTo: '/organizer' },
+        });
+      }
+
+      if (mode === 'signup') {
+        if (!name || !email.includes('@') || phoneDigits.length < 10) {
+          return NextResponse.json(
+            {
+              error: {
+                code: 'INVALID_INPUT',
+                message: 'Please enter your name, 10-digit mobile number, and valid email.',
+              },
+            },
+            { status: 400 }
+          );
+        }
+      }
+
+      const finalEmail = email || 'organizer@gmail.com';
+      const account = await DataService.upsertOrganizerAccountLogin({
+        organization_name: orgName,
+        contact_person: name || 'Organizer',
+        email: finalEmail,
+        contact_phone: phone || null,
+      });
+
+      await setSessionCookie({
+        userId: account.id,
+        email: finalEmail,
+        phone: phone || undefined,
+        name: name || account.contact_person,
+        role: 'organizer',
+      });
+
+      return NextResponse.json({
+        data: { role: 'organizer', redirectTo: '/organizer' },
+      });
+    }
+
+    // 3. Vendor Sign Up & Login
     const mode = body.mode === 'login' ? 'login' : 'signup';
     const name = String(body.name || '').trim();
     const email = String(body.email || '').trim().toLowerCase();

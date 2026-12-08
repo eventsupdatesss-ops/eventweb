@@ -18,16 +18,16 @@
   }
 
   :root {
-    --color-ink: #0a0a0a;
-    --color-paper: #faf7f4;
+    --color-ink: #0b1f5b;
+    --color-paper: #f6f7fb;
     --color-surface: #ffffff;
-    --color-soft: #f5efe9;
-    --color-accent: #ff4a1c;
-    --color-accent-hover: #e03a0f;
-    --color-signal: #ff3b1d;
+    --color-soft: #eef1f9;
+    --color-accent: #d6a63a;
+    --color-accent-hover: #be8f28;
+    --color-signal: #d6a63a;
     --color-emerald: #16a34a;
-    --color-muted: #767885;
-    --color-border: #e2e4ec;
+    --color-muted: #5c657e;
+    --color-border: #d4dcf0;
 
     --background: var(--color-paper);
     --foreground: var(--color-ink);
@@ -46,32 +46,32 @@ body {
   font-family: var(--font-hand), cursive;
 }
 
-/* Crisp Editorial Pill & Neo-3D Shadows */
+/* Crisp Editorial Pill & Neo-3D Shadows (Sapphire Blue) */
 .shadow-ink {
-  box-shadow: 4px 4px 0px #0a0a0a;
+  box-shadow: 4px 4px 0px #0b1f5b;
 }
 
 .shadow-ink-sm {
-  box-shadow: 2px 3px 0px #0a0a0a;
+  box-shadow: 2px 3px 0px #0b1f5b;
 }
 
 .shadow-ink-lg {
-  box-shadow: 8px 8px 0px #0a0a0a;
+  box-shadow: 8px 8px 0px #0b1f5b;
 }
 
 .shadow-accent {
-  box-shadow: 0 20px 50px -12px rgba(255, 74, 28, 0.25);
+  box-shadow: 0 20px 50px -12px rgba(214, 166, 58, 0.28);
 }
 
 .bg-grid-pattern {
   background-image:
-    linear-gradient(to right, rgba(10, 10, 10, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(10, 10, 10, 0.04) 1px, transparent 1px);
+    linear-gradient(to right, rgba(11, 31, 91, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(11, 31, 91, 0.05) 1px, transparent 1px);
   background-size: 36px 36px;
 }
 
 .bg-dot-matrix {
-  background-image: radial-gradient(rgba(10, 10, 10, 0.14) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(11, 31, 91, 0.14) 1px, transparent 1px);
   background-size: 10px 10px;
 }
 

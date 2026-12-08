@@ -76,7 +76,7 @@ export function ApplicationReviewActions({
             value={reason}
             onChange={(e) => setReason(e.target.value)}
             placeholder="Reason for declining (e.g. Category full)..."
-            className="w-full px-3 py-1.5 text-xs bg-[#F7F5F0] border border-[#E5E0D7] rounded-lg text-[#202A35] focus:outline-none focus:ring-1 focus:ring-[#B33A3A]"
+            className="w-full px-3 py-1.5 text-xs bg-[#F7F5F0] border border-[#E5E0D7] rounded-lg text-[#0B1F5B] focus:outline-none focus:ring-1 focus:ring-[#B33A3A]"
           />
           <div className="flex items-center gap-2">
             <button
@@ -88,7 +88,7 @@ export function ApplicationReviewActions({
             </button>
             <button
               onClick={() => setShowRejectInput(false)}
-              className="px-3 py-1 bg-[#EFEAE1] text-[#202A35] text-xs font-medium rounded-lg cursor-pointer"
+              className="px-3 py-1 bg-[#EFEAE1] text-[#0B1F5B] text-xs font-medium rounded-lg cursor-pointer"
             >
               Cancel
             </button>
@@ -114,7 +114,7 @@ export function ApplicationReviewActions({
           <button
             onClick={() => setShowRejectInput(true)}
             disabled={loading}
-            className="inline-flex items-center gap-1 px-3 py-1.5 bg-[#FFFFFF] border border-[#E5E0D7] text-[#202A35] hover:bg-[#F7F5F0] text-xs font-semibold rounded-lg transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1 px-3 py-1.5 bg-[#FFFFFF] border border-[#E5E0D7] text-[#0B1F5B] hover:bg-[#F7F5F0] text-xs font-semibold rounded-lg transition-colors cursor-pointer"
           >
             <X className="w-3.5 h-3.5 text-[#B33A3A]" />
             Decline

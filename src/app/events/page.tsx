@@ -11,29 +11,29 @@ export default async function EventsPage() {
     session?.role === 'vendor' ? '/vendor' : '/login?role=vendor';
 
   return (
-    <div className="min-h-[75vh] bg-[#F7F7F5] bg-grid-pattern flex items-center justify-center px-4 sm:px-6 lg:px-8 py-16">
-      <div className="max-w-2xl w-full bg-[#FFFFFF] rounded-3xl border-2 border-[#0A0A0A] shadow-ink-lg p-8 sm:p-12 text-center space-y-6">
-        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#D4FF00] border-2 border-[#0A0A0A] text-xs font-mono font-black uppercase tracking-wider text-[#0A0A0A] shadow-ink-sm">
+    <div className="min-h-[75vh] bg-[#EEF1F9] bg-grid-pattern flex items-center justify-center px-4 sm:px-6 lg:px-8 py-16">
+      <div className="max-w-2xl w-full bg-[#FFFFFF] rounded-3xl border-2 border-[#0B1F5B] shadow-ink-lg p-8 sm:p-12 text-center space-y-6">
+        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#D6A63A] border-2 border-[#0B1F5B] text-xs font-mono font-black uppercase tracking-wider text-[#0B1F5B] shadow-ink-sm">
           <Sparkles className="w-3.5 h-3.5" />
           Chennai Calendar · Coming Soon
         </div>
 
         <div className="space-y-3">
-          <h1 className="text-3xl sm:text-5xl font-black text-[#0A0A0A] tracking-tight uppercase leading-[1.02]">
+          <h1 className="text-3xl sm:text-5xl font-black text-[#0B1F5B] tracking-tight uppercase leading-[1.02]">
             Upcoming Events
-            <span className="block text-[#5C5C66]">Dropping Soon.</span>
+            <span className="block text-[#5C657E]">Dropping Soon.</span>
           </h1>
-          <p className="text-sm sm:text-base text-[#5C5C66] max-w-lg mx-auto leading-relaxed">
+          <p className="text-sm sm:text-base text-[#5C657E] max-w-lg mx-auto leading-relaxed">
             We&apos;re locking in our next lineup of Chennai college fests, gated apartment carnivals, corporate pop-ups, and weekend night bazaars. Register as a vendor now to get first access when stall bookings open.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center justify-center gap-3 text-xs font-mono font-bold text-[#0A0A0A] pt-1">
-          <span className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#F7F7F5] border border-[#0A0A0A]">
+        <div className="flex flex-wrap items-center justify-center gap-3 text-xs font-mono font-bold text-[#0B1F5B] pt-1">
+          <span className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#EEF1F9] border border-[#0B1F5B]">
             <MapPin className="w-3.5 h-3.5" />
             Chennai, India
           </span>
-          <span className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#F7F7F5] border border-[#0A0A0A]">
+          <span className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#EEF1F9] border border-[#0B1F5B]">
             <Calendar className="w-3.5 h-3.5" />
             2026 Lineup Loading
           </span>
@@ -42,7 +42,7 @@ export default async function EventsPage() {
         <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
           <Link
             href={bookStallHref}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-[#D4FF00] hover:bg-[#0A0A0A] text-[#0A0A0A] hover:text-[#D4FF00] border-2 border-[#0A0A0A] font-extrabold text-xs sm:text-sm transition-colors shadow-ink-sm"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-[#D6A63A] hover:bg-[#0B1F5B] text-[#0B1F5B] hover:text-[#D6A63A] border-2 border-[#0B1F5B] font-extrabold text-xs sm:text-sm transition-colors shadow-ink-sm"
           >
             <span>Register as Vendor / Book a Stall</span>
             <ArrowUpRight className="w-4 h-4" />
@@ -50,7 +50,7 @@ export default async function EventsPage() {
 
           <Link
             href="/"
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 py-3.5 rounded-full bg-[#FFFFFF] hover:bg-[#EFEFEB] text-[#0A0A0A] border-2 border-[#0A0A0A] font-bold text-xs sm:text-sm transition-colors"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 py-3.5 rounded-full bg-[#FFFFFF] hover:bg-[#EEF1F9] text-[#0B1F5B] border-2 border-[#0B1F5B] font-bold text-xs sm:text-sm transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
             Back to Home

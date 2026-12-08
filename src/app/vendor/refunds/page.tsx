@@ -18,7 +18,7 @@ export default async function VendorRefundsPage() {
         <span className="text-xs font-bold uppercase tracking-wider text-[#64786B]">
           Policy & Disputes
         </span>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-[#202A35] tracking-tight mt-0.5">
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0B1F5B] tracking-tight mt-0.5">
           Cancellation & Refund Center
         </h1>
         <p className="text-sm text-[#747B80]">
@@ -32,8 +32,8 @@ export default async function VendorRefundsPage() {
           <RefundForm bookings={confirmedBookings} />
 
           <div className="p-4 bg-[#FFFFFF] border border-[#E5E0D7] rounded-xl text-xs text-[#747B80] space-y-2 shadow-curated">
-            <span className="font-bold text-[#202A35] flex items-center gap-1">
-              <ShieldAlert className="w-3.5 h-3.5 text-[#B95335]" />
+            <span className="font-bold text-[#0B1F5B] flex items-center gap-1">
+              <ShieldAlert className="w-3.5 h-3.5 text-[#0B1F5B]" />
               Standard Refund Policy:
             </span>
             <p className="leading-relaxed">
@@ -44,7 +44,7 @@ export default async function VendorRefundsPage() {
 
         {/* Right Column: Refund Requests History */}
         <div className="md:col-span-2 space-y-4">
-          <h2 className="text-base font-bold text-[#202A35]">Your Submitted Refund Requests</h2>
+          <h2 className="text-base font-bold text-[#0B1F5B]">Your Submitted Refund Requests</h2>
 
           {allRefunds.length === 0 ? (
             <div className="p-8 text-center bg-[#FFFFFF] rounded-2xl border border-[#E5E0D7] text-xs text-[#747B80] shadow-curated">
@@ -58,11 +58,11 @@ export default async function VendorRefundsPage() {
                   className="p-5 bg-[#FFFFFF] rounded-xl border border-[#E5E0D7] shadow-curated flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                 >
                   <div className="space-y-1">
-                    <div className="font-bold text-sm text-[#202A35]">
+                    <div className="font-bold text-sm text-[#0B1F5B]">
                       Request #{refund.id.slice(0, 8)}
                     </div>
                     <div className="text-xs text-[#747B80]">
-                      Reason: <span className="text-[#202A35] font-medium">{refund.reason}</span>
+                      Reason: <span className="text-[#0B1F5B] font-medium">{refund.reason}</span>
                     </div>
                     <div className="text-xs text-[#747B80]">
                       Requested on {formatDateOnly(refund.created_at)}
@@ -70,7 +70,7 @@ export default async function VendorRefundsPage() {
                   </div>
 
                   <div className="text-right sm:border-l sm:border-[#E5E0D7] sm:pl-4">
-                    <div className="font-bold text-sm text-[#202A35]">
+                    <div className="font-bold text-sm text-[#0B1F5B]">
                       {formatPaiseToINR(refund.amount_paise)}
                     </div>
                     <span

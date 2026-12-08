@@ -106,7 +106,7 @@ export function CheckoutButton({
           contact: order.vendor_details.phone,
         },
         theme: {
-          color: '#B95335',
+          color: '#0B1F5B',
         },
       };
 
@@ -144,7 +144,7 @@ export function CheckoutButton({
     return (
       <div className="p-6 bg-[#EFEAE1] border border-[#287653] rounded-xl text-center space-y-2">
         <CheckCircle2 className="w-10 h-10 text-[#287653] mx-auto" />
-        <h3 className="text-base font-bold text-[#202A35]">Payment Verified!</h3>
+        <h3 className="text-base font-bold text-[#0B1F5B]">Payment Verified!</h3>
         <p className="text-xs text-[#747B80]">
           Your stall booking is confirmed. Redirecting to your digital pass...
         </p>
@@ -171,7 +171,7 @@ export function CheckoutButton({
       <button
         onClick={handleCheckout}
         disabled={loading}
-        className="w-full py-3.5 bg-[#B95335] hover:bg-[#98432B] text-white font-bold text-sm rounded-lg shadow-sm transition-colors flex items-center justify-center gap-2.5 disabled:opacity-50 cursor-pointer"
+        className="w-full py-3.5 bg-[#0B1F5B] hover:bg-[#98432B] text-white font-bold text-sm rounded-lg shadow-sm transition-colors flex items-center justify-center gap-2.5 disabled:opacity-50 cursor-pointer"
       >
         {loading ? (
           <>

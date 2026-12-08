@@ -46,7 +46,7 @@ export function AdminEventDecision({
       <button
         onClick={() => handleDecision('rejected')}
         disabled={loading}
-        className="px-3 py-1.5 bg-[#FFFFFF] border border-[#E5E0D7] text-[#202A35] hover:bg-[#F7F5F0] hover:text-[#B33A3A] text-xs font-medium rounded-lg cursor-pointer disabled:opacity-50 transition-colors"
+        className="px-3 py-1.5 bg-[#FFFFFF] border border-[#E5E0D7] text-[#0B1F5B] hover:bg-[#F7F5F0] hover:text-[#B33A3A] text-xs font-medium rounded-lg cursor-pointer disabled:opacity-50 transition-colors"
       >
         Decline
       </button>

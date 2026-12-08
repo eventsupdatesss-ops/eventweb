@@ -111,10 +111,69 @@ interface VendorAccountRecord {
   last_login_at: string;
 }
 
+export interface OrganizerAccountRecord {
+  id: string;
+  organization_name: string;
+  contact_person: string;
+  email: string | null;
+  contact_phone: string | null;
+  primary_location: string;
+  address: string;
+  city: string;
+  state: string;
+  pincode: string;
+  bio: string | null;
+  verification_status: 'pending_review' | 'verified' | 'rejected';
+  created_at: string;
+  updated_at: string;
+}
+
+export interface OrganizerEventRecord extends EventItem {
+  organizer_name: string;
+  organizer_email: string | null;
+  pincode: string;
+  total_stalls: number;
+  stall_types?: EventStallType[];
+  booked_stalls?: number;
+}
+
+export interface StallPassRecord {
+  id: string;
+  pass_code: string;
+  event_id: string;
+  event_title: string;
+  venue_name: string;
+  city: string;
+  starts_at: string;
+  organizer_email: string | null;
+  vendor_email: string;
+  vendor_name: string;
+  vendor_phone: string | null;
+  business_name: string;
+  stall_type_id: string | null;
+  stall_type_name: string;
+  stall_number: string | null;
+  quantity: number;
+  amount_paise: number;
+  message: string | null;
+  application_status: 'pending' | 'approved' | 'rejected';
+  pass_status: 'pending_approval' | 'issued' | 'revoked';
+  issued_by: string | null;
+  issued_at: string | null;
+  created_at: string;
+  updated_at: string;
+  vendor_kyc_status?: 'pending_review' | 'verified' | 'rejected' | 'not_submitted';
+  vendor_shop_location?: string | null;
+}
+
 interface SandboxVendorStore {
   vendorAccounts: VendorAccountRecord[];
   vendorRegistrations: VendorRegistration[];
   vendorProducts: VendorProduct[];
+  organizerAccounts: OrganizerAccountRecord[];
+  organizerEvents: OrganizerEventRecord[];
+  organizerStallTypes: EventStallType[];
+  stallPasses: StallPassRecord[];
 }
 
 const globalForSandbox = globalThis as unknown as {
@@ -126,12 +185,32 @@ if (!globalForSandbox.__eventUpdatesSandboxStore) {
     vendorAccounts: [],
     vendorRegistrations: [],
     vendorProducts: [],
+    organizerAccounts: [],
+    organizerEvents: [],
+    organizerStallTypes: [],
+    stallPasses: [],
   };
+}
+if (!globalForSandbox.__eventUpdatesSandboxStore.organizerAccounts) {
+  globalForSandbox.__eventUpdatesSandboxStore.organizerAccounts = [];
+}
+if (!globalForSandbox.__eventUpdatesSandboxStore.organizerEvents) {
+  globalForSandbox.__eventUpdatesSandboxStore.organizerEvents = [];
+}
+if (!globalForSandbox.__eventUpdatesSandboxStore.organizerStallTypes) {
+  globalForSandbox.__eventUpdatesSandboxStore.organizerStallTypes = [];
+}
+if (!globalForSandbox.__eventUpdatesSandboxStore.stallPasses) {
+  globalForSandbox.__eventUpdatesSandboxStore.stallPasses = [];
 }
 
 const inMemoryVendorAccounts = globalForSandbox.__eventUpdatesSandboxStore.vendorAccounts;
 const inMemoryVendorRegistrations = globalForSandbox.__eventUpdatesSandboxStore.vendorRegistrations;
 const inMemoryVendorProducts = globalForSandbox.__eventUpdatesSandboxStore.vendorProducts;
+const inMemoryOrganizerAccounts = globalForSandbox.__eventUpdatesSandboxStore.organizerAccounts;
+const inMemoryOrganizerEvents = globalForSandbox.__eventUpdatesSandboxStore.organizerEvents;
+const inMemoryOrganizerStallTypes = globalForSandbox.__eventUpdatesSandboxStore.organizerStallTypes;
+const inMemoryStallPasses = globalForSandbox.__eventUpdatesSandboxStore.stallPasses;
 
 // ==============================================================================
 // DOMAIN SERVICES
@@ -159,9 +238,39 @@ export const DataService = {
     category?: string;
     search?: string;
   }): Promise<EventItem[]> {
-    let events = inMemoryEvents.filter(
+    let orgEvents: OrganizerEventRecord[] = [];
+    if (isSupabaseServiceConfigured()) {
+      try {
+        const admin = createAdminSupabaseClient();
+        const { data, error } = await admin
+          .from('organizer_events')
+          .select('*')
+          .eq('publication_status', 'published')
+          .eq('review_status', 'approved')
+          .order('starts_at', { ascending: true });
+        if (!error && data) {
+          orgEvents = data.map((row) => ({
+            ...row,
+            organizer_id: row.organizer_account_id || 'organizer',
+            country: 'India',
+            terms_text: null,
+            submitted_at: row.created_at,
+            published_at: row.updated_at,
+          })) as OrganizerEventRecord[];
+        }
+      } catch {
+        // Fallback to in-memory when 006 migration has not been run yet
+      }
+    } else {
+      orgEvents = inMemoryOrganizerEvents.filter(
+        (e) => e.publication_status === 'published' && e.review_status === 'approved'
+      );
+    }
+
+    const demoPublished = inMemoryEvents.filter(
       (e) => e.publication_status === 'published' && e.review_status === 'approved'
     );
+    let events: EventItem[] = [...orgEvents, ...demoPublished];
 
     if (filters?.city && filters.city !== 'All Cities') {
       events = events.filter((e) => e.city.toLowerCase() === filters.city!.toLowerCase());
@@ -186,14 +295,57 @@ export const DataService = {
   },
 
   async getEventById(eventId: string): Promise<EventItem | null> {
+    if (isSupabaseServiceConfigured()) {
+      try {
+        const admin = createAdminSupabaseClient();
+        const { data, error } = await admin
+          .from('organizer_events')
+          .select('*')
+          .eq('id', eventId)
+          .maybeSingle();
+        if (!error && data) {
+          return {
+            ...data,
+            organizer_id: data.organizer_account_id || 'organizer',
+            country: 'India',
+            terms_text: null,
+            submitted_at: data.created_at,
+            published_at: data.updated_at,
+          } as EventItem;
+        }
+      } catch {
+        // fallback
+      }
+    }
+    const memOrg = inMemoryOrganizerEvents.find((e) => e.id === eventId);
+    if (memOrg) return memOrg;
     return inMemoryEvents.find((e) => e.id === eventId) || null;
   },
 
   async getStallTypesForEvent(eventId: string): Promise<EventStallType[]> {
-    const stalls = inMemoryStallTypes.filter((s) => s.event_id === eventId);
+    let stalls: EventStallType[] = [];
+    if (isSupabaseServiceConfigured()) {
+      try {
+        const admin = createAdminSupabaseClient();
+        const { data, error } = await admin
+          .from('organizer_stall_types')
+          .select('*')
+          .eq('event_id', eventId);
+        if (!error && data && data.length > 0) {
+          stalls = data as EventStallType[];
+        }
+      } catch {
+        // fallback
+      }
+    }
+    if (stalls.length === 0) {
+      const memOrgStalls = inMemoryOrganizerStallTypes.filter((s) => s.event_id === eventId);
+      stalls = memOrgStalls.length > 0 ? memOrgStalls : inMemoryStallTypes.filter((s) => s.event_id === eventId);
+    }
+
+    const passes = await this.getAllPasses();
     return stalls.map((stall) => {
-      // Calculate live available capacity
-      const allocated = inMemoryBookings
+      const allocatedFromBookings = inMemoryBookings
         .filter(
           (b) =>
             b.stall_type_id === stall.id &&
@@ -202,9 +354,17 @@ export const DataService = {
         )
         .reduce((sum, b) => sum + b.quantity, 0);
 
+      const allocatedFromPasses = passes
+        .filter(
+          (p) =>
+            p.stall_type_id === stall.id &&
+            p.pass_status === 'issued'
+        )
+        .reduce((sum, p) => sum + p.quantity, 0);
+
       return {
         ...stall,
-        available_capacity: Math.max(0, stall.total_capacity - allocated),
+        available_capacity: Math.max(0, stall.total_capacity - allocatedFromBookings - allocatedFromPasses),
       };
     });
   },
@@ -540,10 +700,54 @@ export const DataService = {
 
   // Admin queues
   async getAdminEvents(): Promise<EventItem[]> {
-    return inMemoryEvents;
+    const orgEvents = await this.getAllOrganizerEvents();
+    return [...orgEvents, ...inMemoryEvents];
   },
 
   async decideAdminEvent(eventId: string, decision: 'approved' | 'rejected', reason?: string): Promise<EventItem> {
+    if (isSupabaseServiceConfigured()) {
+      try {
+        const admin = createAdminSupabaseClient();
+        const now = new Date().toISOString();
+        const { data, error } = await admin
+          .from('organizer_events')
+          .update({
+            review_status: decision,
+            publication_status: decision === 'approved' ? 'published' : 'unpublished',
+            rejection_reason: decision === 'rejected' ? reason || null : null,
+            updated_at: now,
+          })
+          .eq('id', eventId)
+          .select('*')
+          .maybeSingle();
+        if (!error && data) {
+          return {
+            ...data,
+            organizer_id: data.organizer_account_id || 'organizer',
+            country: 'India',
+            terms_text: null,
+            submitted_at: data.created_at,
+            published_at: data.updated_at,
+          } as EventItem;
+        }
+      } catch {
+        // fallback
+      }
+    }
+
+    const orgEvent = inMemoryOrganizerEvents.find((e) => e.id === eventId);
+    if (orgEvent) {
+      orgEvent.review_status = decision;
+      if (decision === 'approved') {
+        orgEvent.publication_status = 'published';
+        orgEvent.published_at = new Date().toISOString();
+      } else {
+        orgEvent.rejection_reason = reason || null;
+      }
+      orgEvent.updated_at = new Date().toISOString();
+      return orgEvent;
+    }
+
     const event = inMemoryEvents.find((e) => e.id === eventId);
     if (!event) throw new Error('EVENT_NOT_FOUND');
 
@@ -1066,5 +1270,731 @@ export const DataService = {
       ...inMemoryVendorRegistrations[idx],
       products: inMemoryVendorProducts.filter((p) => p.vendor_registration_id === registrationId),
     };
+  },
+
+  // ============================================================================
+  // ORGANIZER ACCOUNTS, EVENTS (LOCATION & STALLS) & INTERCONNECTED PASSES
+  // ============================================================================
+
+  async upsertOrganizerAccountLogin(input: {
+    organization_name: string;
+    contact_person: string;
+    email?: string | null;
+    contact_phone?: string | null;
+  }): Promise<OrganizerAccountRecord> {
+    const normalizedEmail = input.email ? input.email.trim().toLowerCase() : null;
+    const normalizedPhone = input.contact_phone ? input.contact_phone.trim() : null;
+    const now = new Date().toISOString();
+
+    if (isSupabaseServiceConfigured() && normalizedEmail) {
+      try {
+        const admin = createAdminSupabaseClient();
+        const { data: existing, error: selErr } = await admin
+          .from('organizer_accounts')
+          .select('*')
+          .eq('email', normalizedEmail)
+          .maybeSingle();
+
+        if (!selErr && existing) {
+          const { data: updated } = await admin
+            .from('organizer_accounts')
+            .update({
+              contact_person: input.contact_person || existing.contact_person,
+              contact_phone: normalizedPhone || existing.contact_phone,
+              updated_at: now,
+            })
+            .eq('id', existing.id)
+            .select('*')
+            .single();
+          if (updated) return updated as OrganizerAccountRecord;
+        } else if (!selErr) {
+          const { data: inserted } = await admin
+            .from('organizer_accounts')
+            .insert({
+              organization_name: input.organization_name || `${input.contact_person} Events`,
+              contact_person: input.contact_person,
+              email: normalizedEmail,
+              contact_phone: normalizedPhone,
+              city: 'Chennai',
+              state: 'Tamil Nadu',
+              verification_status: 'verified',
+              created_at: now,
+              updated_at: now,
+            })
+            .select('*')
+            .single();
+          if (inserted) return inserted as OrganizerAccountRecord;
+        }
+      } catch {
+        // Fallback to in-memory
+      }
+    }
+
+    const idx = inMemoryOrganizerAccounts.findIndex(
+      (a) =>
+        (normalizedEmail && a.email === normalizedEmail) ||
+        (normalizedPhone && a.contact_phone === normalizedPhone)
+    );
+    if (idx !== -1) {
+      inMemoryOrganizerAccounts[idx] = {
+        ...inMemoryOrganizerAccounts[idx],
+        contact_person: input.contact_person || inMemoryOrganizerAccounts[idx].contact_person,
+        contact_phone: normalizedPhone || inMemoryOrganizerAccounts[idx].contact_phone,
+        updated_at: now,
+      };
+      return inMemoryOrganizerAccounts[idx];
+    }
+
+    const record: OrganizerAccountRecord = {
+      id: crypto.randomUUID(),
+      organization_name: input.organization_name || `${input.contact_person} Events`,
+      contact_person: input.contact_person,
+      email: normalizedEmail,
+      contact_phone: normalizedPhone,
+      primary_location: '',
+      address: '',
+      city: 'Chennai',
+      state: 'Tamil Nadu',
+      pincode: '',
+      bio: null,
+      verification_status: 'verified',
+      created_at: now,
+      updated_at: now,
+    };
+    inMemoryOrganizerAccounts.push(record);
+    return record;
+  },
+
+  async getOrganizerAccountByContact(
+    email?: string | null,
+    phone?: string | null
+  ): Promise<OrganizerAccountRecord | null> {
+    const normalizedEmail = email ? email.trim().toLowerCase() : null;
+    const normalizedPhone = phone ? phone.trim() : null;
+
+    if (isSupabaseServiceConfigured()) {
+      try {
+        const admin = createAdminSupabaseClient();
+        if (normalizedEmail) {
+          const { data, error } = await admin
+            .from('organizer_accounts')
+            .select('*')
+            .eq('email', normalizedEmail)
+            .maybeSingle();
+          if (!error && data) return data as OrganizerAccountRecord;
+        }
+        if (normalizedPhone) {
+          const { data, error } = await admin
+            .from('organizer_accounts')
+            .select('*')
+            .eq('contact_phone', normalizedPhone)
+            .maybeSingle();
+          if (!error && data) return data as OrganizerAccountRecord;
+        }
+      } catch {
+        // fallback
+      }
+    }
+
+    return (
+      inMemoryOrganizerAccounts.find(
+        (a) =>
+          (normalizedEmail && a.email === normalizedEmail) ||
+          (normalizedPhone && a.contact_phone === normalizedPhone)
+      ) || null
+    );
+  },
+
+  async updateOrganizerProfile(input: {
+    email: string;
+    organization_name: string;
+    contact_person: string;
+    contact_phone: string;
+    primary_location: string;
+    address: string;
+    city: string;
+    state: string;
+    pincode: string;
+    bio?: string | null;
+  }): Promise<{ profile: OrganizerAccountRecord; persistedTo: 'supabase' | 'sandbox' }> {
+    const normalizedEmail = input.email.trim().toLowerCase();
+    const now = new Date().toISOString();
+
+    if (isSupabaseServiceConfigured()) {
+      try {
+        const admin = createAdminSupabaseClient();
+        const { data: existing, error: selErr } = await admin
+          .from('organizer_accounts')
+          .select('id')
+          .eq('email', normalizedEmail)
+          .maybeSingle();
+
+        if (!selErr) {
+          const payload = {
+            organization_name: input.organization_name.trim(),
+            contact_person: input.contact_person.trim(),
+            email: normalizedEmail,
+            contact_phone: input.contact_phone.trim(),
+            primary_location: input.primary_location.trim(),
+            address: input.address.trim(),
+            city: input.city.trim(),
+            state: input.state.trim(),
+            pincode: input.pincode.trim(),
+            bio: input.bio?.trim() || null,
+            updated_at: now,
+          };
+
+          if (existing?.id) {
+            const { data, error } = await admin
+              .from('organizer_accounts')
+              .update(payload)
+              .eq('id', existing.id)
+              .select('*')
+              .single();
+            if (!error && data) {
+              return { profile: data as OrganizerAccountRecord, persistedTo: 'supabase' };
+            }
+          } else {
+            const { data, error } = await admin
+              .from('organizer_accounts')
+              .insert({ ...payload, verification_status: 'verified', created_at: now })
+              .select('*')
+              .single();
+            if (!error && data) {
+              return { profile: data as OrganizerAccountRecord, persistedTo: 'supabase' };
+            }
+          }
+        }
+      } catch {
+        // fallback to in-memory
+      }
+    }
+
+    const idx = inMemoryOrganizerAccounts.findIndex((a) => a.email === normalizedEmail);
+    const record: OrganizerAccountRecord = {
+      id: idx !== -1 ? inMemoryOrganizerAccounts[idx].id : crypto.randomUUID(),
+      organization_name: input.organization_name.trim(),
+      contact_person: input.contact_person.trim(),
+      email: normalizedEmail,
+      contact_phone: input.contact_phone.trim(),
+      primary_location: input.primary_location.trim(),
+      address: input.address.trim(),
+      city: input.city.trim(),
+      state: input.state.trim(),
+      pincode: input.pincode.trim(),
+      bio: input.bio?.trim() || null,
+      verification_status: 'verified',
+      created_at: idx !== -1 ? inMemoryOrganizerAccounts[idx].created_at : now,
+      updated_at: now,
+    };
+    if (idx !== -1) inMemoryOrganizerAccounts[idx] = record;
+    else inMemoryOrganizerAccounts.push(record);
+    return { profile: record, persistedTo: 'sandbox' };
+  },
+
+  async getAllOrganizerAccounts(): Promise<OrganizerAccountRecord[]> {
+    if (isSupabaseServiceConfigured()) {
+      try {
+        const admin = createAdminSupabaseClient();
+        const { data, error } = await admin
+          .from('organizer_accounts')
+          .select('*')
+          .order('created_at', { ascending: false });
+        if (!error && data) return data as OrganizerAccountRecord[];
+      } catch {
+        // fallback
+      }
+    }
+    return [...inMemoryOrganizerAccounts];
+  },
+
+  async createOrganizerEvent(input: {
+    organizer_account_id?: string | null;
+    organizer_name: string;
+    organizer_email: string;
+    title: string;
+    description: string;
+    event_category: string;
+    venue_name: string;
+    address: string;
+    city: string;
+    state: string;
+    pincode: string;
+    starts_at: string;
+    ends_at: string;
+    expected_footfall?: number;
+    total_stalls: number;
+    stall_types: Array<{
+      name: string;
+      description?: string;
+      vendor_category: string;
+      price_paise: number;
+      total_capacity: number;
+    }>;
+  }): Promise<{ event: OrganizerEventRecord; persistedTo: 'supabase' | 'sandbox' }> {
+    const now = new Date().toISOString();
+    const totalStalls =
+      input.total_stalls > 0
+        ? input.total_stalls
+        : input.stall_types.reduce((sum, s) => sum + Math.max(1, s.total_capacity), 0);
+
+    if (isSupabaseServiceConfigured()) {
+      try {
+        const admin = createAdminSupabaseClient();
+        const { data: eventRow, error: evErr } = await admin
+          .from('organizer_events')
+          .insert({
+            organizer_account_id: input.organizer_account_id || null,
+            organizer_name: input.organizer_name.trim(),
+            organizer_email: input.organizer_email.trim().toLowerCase(),
+            title: input.title.trim(),
+            description: input.description.trim(),
+            event_category: input.event_category.trim(),
+            venue_name: input.venue_name.trim(),
+            address: input.address.trim(),
+            city: input.city.trim(),
+            state: input.state.trim(),
+            pincode: input.pincode.trim(),
+            starts_at: input.starts_at,
+            ends_at: input.ends_at,
+            expected_footfall: input.expected_footfall || 2000,
+            total_stalls: totalStalls,
+            review_status: 'pending_review',
+            publication_status: 'unpublished',
+            created_at: now,
+            updated_at: now,
+          })
+          .select('*')
+          .single();
+
+        if (!evErr && eventRow) {
+          let insertedStalls: EventStallType[] = [];
+          if (input.stall_types.length > 0) {
+            const stallPayload = input.stall_types.map((st) => ({
+              event_id: eventRow.id,
+              name: st.name.trim(),
+              description: st.description?.trim() || null,
+              vendor_category: st.vendor_category.trim() || 'All Categories',
+              price_paise: Math.max(0, Math.round(st.price_paise)),
+              currency: 'INR',
+              total_capacity: Math.max(1, st.total_capacity),
+              created_at: now,
+              updated_at: now,
+            }));
+            const { data: stRows } = await admin
+              .from('organizer_stall_types')
+              .insert(stallPayload)
+              .select('*');
+            insertedStalls = (stRows as EventStallType[]) || [];
+          }
+
+          return {
+            event: {
+              ...eventRow,
+              organizer_id: eventRow.organizer_account_id || 'organizer',
+              country: 'India',
+              terms_text: null,
+              submitted_at: now,
+              published_at: null,
+              stall_types: insertedStalls,
+            } as OrganizerEventRecord,
+            persistedTo: 'supabase',
+          };
+        }
+      } catch {
+        // fallback to in-memory
+      }
+    }
+
+    const eventId = crypto.randomUUID();
+    const stallRows: EventStallType[] = input.stall_types.map((st) => ({
+      id: crypto.randomUUID(),
+      event_id: eventId,
+      name: st.name.trim(),
+      description: st.description?.trim() || null,
+      vendor_category: st.vendor_category.trim() || 'All Categories',
+      price_paise: Math.max(0, Math.round(st.price_paise)),
+      currency: 'INR',
+      total_capacity: Math.max(1, st.total_capacity),
+      created_at: now,
+      updated_at: now,
+    }));
+    inMemoryOrganizerStallTypes.push(...stallRows);
+
+    const record: OrganizerEventRecord = {
+      id: eventId,
+      organizer_id: input.organizer_account_id || 'organizer',
+      organizer_name: input.organizer_name.trim(),
+      organizer_email: input.organizer_email.trim().toLowerCase(),
+      title: input.title.trim(),
+      description: input.description.trim(),
+      event_category: input.event_category.trim(),
+      venue_name: input.venue_name.trim(),
+      address: input.address.trim(),
+      city: input.city.trim(),
+      state: input.state.trim(),
+      pincode: input.pincode.trim(),
+      country: 'India',
+      starts_at: input.starts_at,
+      ends_at: input.ends_at,
+      expected_footfall: input.expected_footfall || 2000,
+      total_stalls: totalStalls,
+      terms_text: null,
+      review_status: 'pending_review',
+      publication_status: 'unpublished',
+      rejection_reason: null,
+      submitted_at: now,
+      published_at: null,
+      created_at: now,
+      updated_at: now,
+      stall_types: stallRows,
+    };
+    inMemoryOrganizerEvents.unshift(record);
+    return { event: record, persistedTo: 'sandbox' };
+  },
+
+  async getOrganizerEvents(organizerEmail?: string | null): Promise<OrganizerEventRecord[]> {
+    const normalized = organizerEmail ? organizerEmail.trim().toLowerCase() : null;
+    const all = await this.getAllOrganizerEvents();
+    if (!normalized) return all;
+    return all.filter((e) => e.organizer_email?.toLowerCase() === normalized);
+  },
+
+  async getAllOrganizerEvents(): Promise<OrganizerEventRecord[]> {
+    const passes = await this.getAllPasses();
+
+    if (isSupabaseServiceConfigured()) {
+      try {
+        const admin = createAdminSupabaseClient();
+        const { data: evRows, error } = await admin
+          .from('organizer_events')
+          .select('*')
+          .order('created_at', { ascending: false });
+        if (!error && evRows) {
+          const { data: stRows } = await admin.from('organizer_stall_types').select('*');
+          const stallsByEvent = new Map<string, EventStallType[]>();
+          for (const st of (stRows as EventStallType[]) || []) {
+            const arr = stallsByEvent.get(st.event_id) || [];
+            arr.push(st);
+            stallsByEvent.set(st.event_id, arr);
+          }
+
+          return evRows.map((row) => {
+            const booked = passes
+              .filter((p) => p.event_id === row.id && p.pass_status === 'issued')
+              .reduce((sum, p) => sum + p.quantity, 0);
+            return {
+              ...row,
+              organizer_id: row.organizer_account_id || 'organizer',
+              country: 'India',
+              terms_text: null,
+              submitted_at: row.created_at,
+              published_at: row.publication_status === 'published' ? row.updated_at : null,
+              stall_types: stallsByEvent.get(row.id) || [],
+              booked_stalls: booked,
+            } as OrganizerEventRecord;
+          });
+        }
+      } catch {
+        // fallback
+      }
+    }
+
+    return inMemoryOrganizerEvents.map((ev) => ({
+      ...ev,
+      stall_types: inMemoryOrganizerStallTypes.filter((s) => s.event_id === ev.id),
+      booked_stalls: passes
+        .filter((p) => p.event_id === ev.id && p.pass_status === 'issued')
+        .reduce((sum, p) => sum + p.quantity, 0),
+    }));
+  },
+
+  async submitStallApplication(input: {
+    event_id: string;
+    stall_type_id: string;
+    vendor_email: string;
+    vendor_name: string;
+    vendor_phone?: string | null;
+    business_name: string;
+    quantity: number;
+    message?: string | null;
+  }): Promise<StallPassRecord> {
+    const now = new Date().toISOString();
+    const event = await this.getEventById(input.event_id);
+    if (!event) throw new Error('EVENT_NOT_FOUND');
+
+    const stalls = await this.getStallTypesForEvent(input.event_id);
+    const stall = stalls.find((s) => s.id === input.stall_type_id) || stalls[0];
+    if (!stall) throw new Error('STALL_TYPE_NOT_FOUND');
+
+    const orgEv = event as Partial<OrganizerEventRecord>;
+    const passCode = `EU-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
+    const amountPaise = stall.price_paise * Math.max(1, input.quantity);
+
+    if (isSupabaseServiceConfigured()) {
+      try {
+        const admin = createAdminSupabaseClient();
+        const { data, error } = await admin
+          .from('stall_passes')
+          .insert({
+            pass_code: passCode,
+            event_id: event.id,
+            event_title: event.title,
+            venue_name: event.venue_name,
+            city: event.city,
+            starts_at: event.starts_at,
+            organizer_email: orgEv.organizer_email || null,
+            vendor_email: input.vendor_email.trim().toLowerCase(),
+            vendor_name: input.vendor_name.trim(),
+            vendor_phone: input.vendor_phone || null,
+            business_name: input.business_name.trim(),
+            stall_type_id: stall.id,
+            stall_type_name: stall.name,
+            stall_number: null,
+            quantity: Math.max(1, input.quantity),
+            amount_paise: amountPaise,
+            message: input.message || null,
+            application_status: 'pending',
+            pass_status: 'pending_approval',
+            created_at: now,
+            updated_at: now,
+          })
+          .select('*')
+          .single();
+        if (!error && data) return data as StallPassRecord;
+      } catch {
+        // fallback
+      }
+    }
+
+    const record: StallPassRecord = {
+      id: crypto.randomUUID(),
+      pass_code: passCode,
+      event_id: event.id,
+      event_title: event.title,
+      venue_name: event.venue_name,
+      city: event.city,
+      starts_at: event.starts_at,
+      organizer_email: orgEv.organizer_email || null,
+      vendor_email: input.vendor_email.trim().toLowerCase(),
+      vendor_name: input.vendor_name.trim(),
+      vendor_phone: input.vendor_phone || null,
+      business_name: input.business_name.trim(),
+      stall_type_id: stall.id,
+      stall_type_name: stall.name,
+      stall_number: null,
+      quantity: Math.max(1, input.quantity),
+      amount_paise: amountPaise,
+      message: input.message || null,
+      application_status: 'pending',
+      pass_status: 'pending_approval',
+      issued_by: null,
+      issued_at: null,
+      created_at: now,
+      updated_at: now,
+    };
+    inMemoryStallPasses.unshift(record);
+    return record;
+  },
+
+  async getAllPasses(): Promise<StallPassRecord[]> {
+    let passes: StallPassRecord[] = [...inMemoryStallPasses];
+
+    if (isSupabaseServiceConfigured()) {
+      try {
+        const admin = createAdminSupabaseClient();
+        const { data, error } = await admin
+          .from('stall_passes')
+          .select('*')
+          .order('created_at', { ascending: false });
+        if (!error && data) {
+          passes = data as StallPassRecord[];
+        }
+      } catch {
+        // fallback
+      }
+    }
+
+    const vendorRegs = await this.getAllVendorRegistrations();
+    const regByEmail = new Map(vendorRegs.map((r) => [r.email.toLowerCase(), r]));
+
+    return passes.map((p) => {
+      const reg = regByEmail.get(p.vendor_email.toLowerCase());
+      return {
+        ...p,
+        vendor_kyc_status: reg?.verification_status || 'not_submitted',
+        vendor_shop_location: reg ? `${reg.shop_location}, ${reg.city}` : null,
+      };
+    });
+  },
+
+  async getVendorPasses(vendorEmail?: string | null): Promise<StallPassRecord[]> {
+    const all = await this.getAllPasses();
+    if (!vendorEmail) return all;
+    const normalized = vendorEmail.trim().toLowerCase();
+    return all.filter((p) => p.vendor_email.toLowerCase() === normalized);
+  },
+
+  async getOrganizerPasses(organizerEmail?: string | null): Promise<StallPassRecord[]> {
+    const all = await this.getAllPasses();
+    if (!organizerEmail) return all;
+    const normalized = organizerEmail.trim().toLowerCase();
+    const orgEvents = await this.getOrganizerEvents(normalized);
+    const orgEventIds = new Set(orgEvents.map((e) => e.id));
+    return all.filter(
+      (p) =>
+        p.organizer_email?.toLowerCase() === normalized ||
+        orgEventIds.has(p.event_id)
+    );
+  },
+
+  async decideStallPass(input: {
+    passId: string;
+    decision: 'approved' | 'rejected';
+    actorEmail: string;
+    stallNumber?: string;
+  }): Promise<StallPassRecord> {
+    const now = new Date().toISOString();
+    const all = await this.getAllPasses();
+    const target = all.find((p) => p.id === input.passId);
+    if (!target) throw new Error('PASS_NOT_FOUND');
+
+    const issuedCount = all.filter(
+      (p) => p.event_id === target.event_id && p.pass_status === 'issued'
+    ).length;
+    const assignedStall =
+      input.decision === 'approved'
+        ? input.stallNumber?.trim() || `ST-${String(issuedCount + 1).padStart(2, '0')}`
+        : null;
+
+    if (isSupabaseServiceConfigured()) {
+      try {
+        const admin = createAdminSupabaseClient();
+        const { data, error } = await admin
+          .from('stall_passes')
+          .update({
+            application_status: input.decision,
+            pass_status: input.decision === 'approved' ? 'issued' : 'revoked',
+            stall_number: assignedStall,
+            issued_by: input.actorEmail,
+            issued_at: input.decision === 'approved' ? now : null,
+            updated_at: now,
+          })
+          .eq('id', input.passId)
+          .select('*')
+          .single();
+        if (!error && data) return data as StallPassRecord;
+      } catch {
+        // fallback
+      }
+    }
+
+    const idx = inMemoryStallPasses.findIndex((p) => p.id === input.passId);
+    if (idx === -1) throw new Error('PASS_NOT_FOUND');
+    inMemoryStallPasses[idx] = {
+      ...inMemoryStallPasses[idx],
+      application_status: input.decision,
+      pass_status: input.decision === 'approved' ? 'issued' : 'revoked',
+      stall_number: assignedStall,
+      issued_by: input.actorEmail,
+      issued_at: input.decision === 'approved' ? now : null,
+      updated_at: now,
+    };
+    return inMemoryStallPasses[idx];
+  },
+
+  async issueDirectVendorPass(input: {
+    event_id: string;
+    vendor_email: string;
+    vendor_name: string;
+    vendor_phone?: string | null;
+    business_name: string;
+    stall_type_name?: string;
+    stall_number?: string;
+    quantity?: number;
+    amount_paise?: number;
+    issued_by: string;
+  }): Promise<StallPassRecord> {
+    const now = new Date().toISOString();
+    const event = await this.getEventById(input.event_id);
+    if (!event) throw new Error('EVENT_NOT_FOUND');
+
+    const stalls = await this.getStallTypesForEvent(input.event_id);
+    const defaultStall = stalls[0];
+    const all = await this.getAllPasses();
+    const issuedCount = all.filter(
+      (p) => p.event_id === event.id && p.pass_status === 'issued'
+    ).length;
+
+    const passCode = `EU-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
+    const stallNum = input.stall_number?.trim() || `ST-${String(issuedCount + 1).padStart(2, '0')}`;
+    const orgEv = event as Partial<OrganizerEventRecord>;
+
+    if (isSupabaseServiceConfigured()) {
+      try {
+        const admin = createAdminSupabaseClient();
+        const { data, error } = await admin
+          .from('stall_passes')
+          .insert({
+            pass_code: passCode,
+            event_id: event.id,
+            event_title: event.title,
+            venue_name: event.venue_name,
+            city: event.city,
+            starts_at: event.starts_at,
+            organizer_email: orgEv.organizer_email || null,
+            vendor_email: input.vendor_email.trim().toLowerCase(),
+            vendor_name: input.vendor_name.trim(),
+            vendor_phone: input.vendor_phone || null,
+            business_name: input.business_name.trim(),
+            stall_type_id: defaultStall?.id || null,
+            stall_type_name: input.stall_type_name?.trim() || defaultStall?.name || 'Standard Stall',
+            stall_number: stallNum,
+            quantity: Math.max(1, input.quantity || 1),
+            amount_paise: input.amount_paise ?? defaultStall?.price_paise ?? 0,
+            message: 'Direct pass issued by Event.updates Admin',
+            application_status: 'approved',
+            pass_status: 'issued',
+            issued_by: input.issued_by,
+            issued_at: now,
+            created_at: now,
+            updated_at: now,
+          })
+          .select('*')
+          .single();
+        if (!error && data) return data as StallPassRecord;
+      } catch {
+        // fallback
+      }
+    }
+
+    const record: StallPassRecord = {
+      id: crypto.randomUUID(),
+      pass_code: passCode,
+      event_id: event.id,
+      event_title: event.title,
+      venue_name: event.venue_name,
+      city: event.city,
+      starts_at: event.starts_at,
+      organizer_email: orgEv.organizer_email || null,
+      vendor_email: input.vendor_email.trim().toLowerCase(),
+      vendor_name: input.vendor_name.trim(),
+      vendor_phone: input.vendor_phone || null,
+      business_name: input.business_name.trim(),
+      stall_type_id: defaultStall?.id || null,
+      stall_type_name: input.stall_type_name?.trim() || defaultStall?.name || 'Standard Stall',
+      stall_number: stallNum,
+      quantity: Math.max(1, input.quantity || 1),
+      amount_paise: input.amount_paise ?? defaultStall?.price_paise ?? 0,
+      message: 'Direct pass issued by Event.updates Admin',
+      application_status: 'approved',
+      pass_status: 'issued',
+      issued_by: input.issued_by,
+      issued_at: now,
+      created_at: now,
+      updated_at: now,
+    };
+    inMemoryStallPasses.unshift(record);
+    return record;
   },
 };

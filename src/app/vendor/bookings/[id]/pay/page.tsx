@@ -36,7 +36,7 @@ export default async function BookingPaymentPage({
         <span className="text-xs font-bold uppercase tracking-wider text-[#64786B]">
           Payment Checkout
         </span>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-[#202A35] tracking-tight mt-0.5">
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0B1F5B] tracking-tight mt-0.5">
           Confirm Your Stall Booking
         </h1>
         <p className="text-sm text-[#747B80]">
@@ -49,16 +49,16 @@ export default async function BookingPaymentPage({
         className={`p-4 rounded-xl border flex items-center justify-between ${
           isHoldExpired
             ? 'bg-[#F7F5F0] border-[#B33A3A] text-[#B33A3A]'
-            : 'bg-[#EFEAE1] border-[#E5E0D7] text-[#202A35]'
+            : 'bg-[#EFEAE1] border-[#E5E0D7] text-[#0B1F5B]'
         }`}
       >
         <div className="flex items-center gap-3">
-          <Clock className={`w-5 h-5 ${isHoldExpired ? 'text-[#B33A3A]' : 'text-[#B95335]'}`} />
+          <Clock className={`w-5 h-5 ${isHoldExpired ? 'text-[#B33A3A]' : 'text-[#0B1F5B]'}`} />
           <div>
             <div className="text-xs font-bold uppercase tracking-wider text-[#64786B]">
               {isHoldExpired ? 'Reservation Hold Expired' : 'Active 30-Minute Hold'}
             </div>
-            <div className="text-sm font-semibold text-[#202A35]">
+            <div className="text-sm font-semibold text-[#0B1F5B]">
               {isHoldExpired
                 ? 'The 30-minute reservation hold has passed. Capacity released.'
                 : `Hold expires at: ${new Date(booking.hold_expires_at).toLocaleTimeString('en-IN', {
@@ -70,7 +70,7 @@ export default async function BookingPaymentPage({
           </div>
         </div>
         {!isHoldExpired && (
-          <span className="text-xs font-bold px-2.5 py-1 bg-[#FFFFFF] rounded-md text-[#B95335] border border-[#E5E0D7]">
+          <span className="text-xs font-bold px-2.5 py-1 bg-[#FFFFFF] rounded-md text-[#0B1F5B] border border-[#E5E0D7]">
             Hold Active
           </span>
         )}
@@ -78,16 +78,16 @@ export default async function BookingPaymentPage({
 
       {/* Itemized Order Breakdown */}
       <div className="bg-[#FFFFFF] rounded-2xl border border-[#E5E0D7] shadow-curated p-6 sm:p-8 space-y-6">
-        <h2 className="text-base font-bold text-[#202A35] border-b border-[#E5E0D7] pb-3">
+        <h2 className="text-base font-bold text-[#0B1F5B] border-b border-[#E5E0D7] pb-3">
           Booking Summary
         </h2>
 
         <div className="space-y-4 text-sm">
           <div className="flex justify-between items-start">
             <div>
-              <div className="font-bold text-[#202A35]">{booking.event?.title}</div>
+              <div className="font-bold text-[#0B1F5B]">{booking.event?.title}</div>
               <div className="text-xs text-[#747B80] flex items-center gap-1 mt-0.5">
-                <MapPin className="w-3.5 h-3.5 text-[#B95335]" />
+                <MapPin className="w-3.5 h-3.5 text-[#0B1F5B]" />
                 {booking.event?.venue_name}, {booking.event?.city}
               </div>
             </div>
@@ -99,23 +99,23 @@ export default async function BookingPaymentPage({
           <div className="p-4 bg-[#F7F5F0] rounded-xl border border-[#E5E0D7] space-y-2 text-xs">
             <div className="flex justify-between">
               <span className="text-[#747B80]">Stall Category:</span>
-              <span className="font-bold text-[#202A35]">{booking.stall_type?.name}</span>
+              <span className="font-bold text-[#0B1F5B]">{booking.stall_type?.name}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-[#747B80]">Allocated Quantity:</span>
-              <span className="font-bold text-[#202A35]">{booking.quantity} stall(s)</span>
+              <span className="font-bold text-[#0B1F5B]">{booking.quantity} stall(s)</span>
             </div>
             <div className="flex justify-between">
               <span className="text-[#747B80]">Unit Rate:</span>
-              <span className="font-semibold text-[#202A35]">
+              <span className="font-semibold text-[#0B1F5B]">
                 {formatPaiseToINR(booking.unit_price_paise)}
               </span>
             </div>
           </div>
 
           <div className="pt-2 border-t border-[#E5E0D7] flex justify-between items-center text-base">
-            <span className="font-bold text-[#202A35]">Total Payable Amount:</span>
-            <span className="text-2xl font-black text-[#202A35]">
+            <span className="font-bold text-[#0B1F5B]">Total Payable Amount:</span>
+            <span className="text-2xl font-black text-[#0B1F5B]">
               {formatPaiseToINR(booking.total_amount_paise)}
             </span>
           </div>

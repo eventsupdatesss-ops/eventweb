@@ -7,6 +7,7 @@ import { DataService, isSupabaseConfigured } from '@/services/dataService';
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get('code');
+  const requestedRole = searchParams.get('role') === 'organizer' ? 'organizer' : 'vendor';
 
   if (code && isSupabaseConfigured()) {
     const supabase = await createServerSupabaseClient();
@@ -18,7 +19,25 @@ export async function GET(request: Request) {
         (data.user.user_metadata?.full_name as string) ||
         (data.user.user_metadata?.name as string) ||
         email.split('@')[0] ||
-        'Vendor';
+        (requestedRole === 'organizer' ? 'Organizer' : 'Vendor');
+
+      if (requestedRole === 'organizer') {
+        const orgAccount = await DataService.upsertOrganizerAccountLogin({
+          organization_name: `${name} Events`,
+          contact_person: name,
+          email: email || null,
+          contact_phone: null,
+        });
+
+        await setSessionCookie({
+          userId: orgAccount.id,
+          email,
+          name,
+          role: 'organizer',
+        });
+
+        return NextResponse.redirect(`${origin}/organizer`);
+      }
 
       const account = await DataService.upsertVendorAccountLogin({
         vendor_name: name,

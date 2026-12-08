@@ -1,23 +1,28 @@
 // src/app/api/v1/applications/route.ts
 import { NextResponse } from 'next/server';
+import { getSession } from '@/lib/auth';
 import { DataService } from '@/services/dataService';
 
 export async function GET(request: Request) {
   try {
+    const session = await getSession();
     const { searchParams } = new URL(request.url);
-    const role = searchParams.get('role') || 'vendor';
-    const userId = searchParams.get('userId') || '22222222-2222-2222-2222-222222222222';
+    const role = searchParams.get('role') || session?.role || 'vendor';
 
     if (role === 'organizer') {
-      const apps = await DataService.getOrganizerApplications('11111111-1111-1111-1111-111111111111');
-      return NextResponse.json({ data: apps });
+      const passes = await DataService.getOrganizerPasses(session?.email);
+      return NextResponse.json({ data: passes });
+    } else if (role === 'admin') {
+      const passes = await DataService.getAllPasses();
+      return NextResponse.json({ data: passes });
     } else {
-      const apps = await DataService.getVendorApplications(userId);
-      return NextResponse.json({ data: apps });
+      const passes = await DataService.getVendorPasses(session?.email);
+      return NextResponse.json({ data: passes });
     }
-  } catch (error: any) {
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : 'Failed to fetch applications';
     return NextResponse.json(
-      { error: { code: 'APPLICATIONS_FETCH_FAILED', message: error.message } },
+      { error: { code: 'APPLICATIONS_FETCH_FAILED', message } },
       { status: 500 }
     );
   }
@@ -25,6 +30,14 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
+    const session = await getSession();
+    if (!session || session.role !== 'vendor') {
+      return NextResponse.json(
+        { error: { code: 'UNAUTHORIZED', message: 'Please sign in as a vendor to apply for a stall.' } },
+        { status: 401 }
+      );
+    }
+
     const body = await request.json();
 
     if (!body.eventId || !body.stallTypeId || !body.quantity || body.quantity < 1) {
@@ -34,24 +47,24 @@ export async function POST(request: Request) {
       );
     }
 
-    const application = await DataService.submitApplication({
-      eventId: body.eventId,
-      vendorId: body.vendorId || '22222222-2222-2222-2222-222222222222',
-      stallTypeId: body.stallTypeId,
+    const reg = await DataService.getVendorRegistrationByContact(session.email, session.phone);
+
+    const passRecord = await DataService.submitStallApplication({
+      event_id: String(body.eventId),
+      stall_type_id: String(body.stallTypeId),
+      vendor_email: session.email,
+      vendor_name: reg?.vendor_name || session.name,
+      vendor_phone: reg?.contact_phone || session.phone || null,
+      business_name: reg?.business_name || `${session.name} Studio`,
       quantity: Number(body.quantity),
-      message: body.message,
+      message: body.message ? String(body.message) : null,
     });
 
-    return NextResponse.json({ data: application }, { status: 201 });
-  } catch (error: any) {
-    if (error.message?.includes('DUPLICATE_APPLICATION')) {
-      return NextResponse.json(
-        { error: { code: 'DUPLICATE_APPLICATION', message: error.message } },
-        { status: 409 }
-      );
-    }
+    return NextResponse.json({ data: passRecord }, { status: 201 });
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : 'Failed to submit application';
     return NextResponse.json(
-      { error: { code: 'APPLICATION_SUBMIT_FAILED', message: error.message } },
+      { error: { code: 'APPLICATION_SUBMIT_FAILED', message } },
       { status: 500 }
     );
   }

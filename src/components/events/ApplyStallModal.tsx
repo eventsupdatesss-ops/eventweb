@@ -69,18 +69,18 @@ export function ApplyStallModal({
           setSuccess(false);
           setError(null);
         }}
-        className="w-full py-3.5 bg-[#B95335] hover:bg-[#98432B] text-white font-bold text-sm rounded-lg shadow-sm transition-colors flex items-center justify-center gap-2 cursor-pointer"
+        className="w-full py-3.5 bg-[#0B1F5B] hover:bg-[#98432B] text-white font-bold text-sm rounded-lg shadow-sm transition-colors flex items-center justify-center gap-2 cursor-pointer"
       >
         <Store className="w-4 h-4" />
         Apply for Stall Space
       </button>
 
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#202A35]/60 backdrop-blur-xs">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0B1F5B]/60 backdrop-blur-xs">
           <div className="bg-[#FFFFFF] rounded-2xl max-w-lg w-full p-6 sm:p-7 shadow-curated-lg border border-[#E5E0D7] relative space-y-5">
             <button
               onClick={() => setIsOpen(false)}
-              className="absolute top-5 right-5 p-1.5 text-[#747B80] hover:text-[#202A35] rounded-md transition-colors"
+              className="absolute top-5 right-5 p-1.5 text-[#747B80] hover:text-[#0B1F5B] rounded-md transition-colors"
             >
               <X className="w-5 h-5" />
             </button>
@@ -90,11 +90,11 @@ export function ApplyStallModal({
                 <div className="w-12 h-12 rounded-full bg-[#EFEAE1] text-[#287653] flex items-center justify-center mx-auto">
                   <CheckCircle2 className="w-8 h-8" />
                 </div>
-                <h3 className="text-lg font-bold text-[#202A35]">Application Submitted!</h3>
+                <h3 className="text-lg font-bold text-[#0B1F5B]">Application Submitted!</h3>
                 <p className="text-xs text-[#747B80] leading-relaxed max-w-sm mx-auto">
                   The organizer has received your brand profile. Upon approval, an atomic 30-minute hold will reserve your space for payment.
                 </p>
-                <div className="text-xs font-semibold text-[#B95335]">
+                <div className="text-xs font-semibold text-[#0B1F5B]">
                   Redirecting to your application tracker...
                 </div>
               </div>
@@ -104,7 +104,7 @@ export function ApplyStallModal({
                   <span className="text-[11px] font-bold text-[#64786B] uppercase tracking-wider">
                     Application Details
                   </span>
-                  <h3 className="text-lg font-bold text-[#202A35] mt-0.5">Apply for Stall Space</h3>
+                  <h3 className="text-lg font-bold text-[#0B1F5B] mt-0.5">Apply for Stall Space</h3>
                   <p className="text-xs text-[#747B80]">
                     No upfront payment required. You will only pay once approved by the organizer.
                   </p>
@@ -119,13 +119,13 @@ export function ApplyStallModal({
 
                 <form onSubmit={handleSubmit} className="space-y-4">
                   <div>
-                    <label className="block text-xs font-semibold text-[#202A35] mb-1">
+                    <label className="block text-xs font-semibold text-[#0B1F5B] mb-1">
                       Choose Stall Category
                     </label>
                     <select
                       value={selectedStallId}
                       onChange={(e) => setSelectedStallId(e.target.value)}
-                      className="w-full px-3 py-2 bg-[#F7F5F0] border border-[#E5E0D7] rounded-lg text-xs font-medium text-[#202A35] focus:outline-none focus:ring-1 focus:ring-[#B95335]"
+                      className="w-full px-3 py-2 bg-[#F7F5F0] border border-[#E5E0D7] rounded-lg text-xs font-medium text-[#0B1F5B] focus:outline-none focus:ring-1 focus:ring-[#0B1F5B]"
                     >
                       {stallTypes.map((stall) => (
                         <option key={stall.id} value={stall.id}>
@@ -136,7 +136,7 @@ export function ApplyStallModal({
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-[#202A35] mb-1">
+                    <label className="block text-xs font-semibold text-[#0B1F5B] mb-1">
                       Number of Stalls
                     </label>
                     <div className="flex items-center gap-3">
@@ -146,16 +146,16 @@ export function ApplyStallModal({
                         max={selectedStall?.available_capacity || 5}
                         value={quantity}
                         onChange={(e) => setQuantity(Math.max(1, parseInt(e.target.value) || 1))}
-                        className="w-24 px-3 py-2 bg-[#F7F5F0] border border-[#E5E0D7] rounded-lg text-xs font-bold text-center text-[#202A35] focus:outline-none focus:ring-1 focus:ring-[#B95335]"
+                        className="w-24 px-3 py-2 bg-[#F7F5F0] border border-[#E5E0D7] rounded-lg text-xs font-bold text-center text-[#0B1F5B] focus:outline-none focus:ring-1 focus:ring-[#0B1F5B]"
                       />
                       <span className="text-xs text-[#747B80]">
-                        Payable upon approval: <strong className="text-[#202A35]">{formatPaiseToINR(totalPaise)}</strong>
+                        Payable upon approval: <strong className="text-[#0B1F5B]">{formatPaiseToINR(totalPaise)}</strong>
                       </span>
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-[#202A35] mb-1">
+                    <label className="block text-xs font-semibold text-[#0B1F5B] mb-1">
                       Products to Exhibit & Brand Details
                     </label>
                     <textarea
@@ -164,7 +164,7 @@ export function ApplyStallModal({
                       value={message}
                       onChange={(e) => setMessage(e.target.value)}
                       placeholder="Describe items you plan to sell (e.g. handmade ceramics, apparel, packaged gourmet coffee)..."
-                      className="w-full px-3 py-2 bg-[#F7F5F0] border border-[#E5E0D7] rounded-lg text-xs text-[#202A35] focus:outline-none focus:ring-1 focus:ring-[#B95335]"
+                      className="w-full px-3 py-2 bg-[#F7F5F0] border border-[#E5E0D7] rounded-lg text-xs text-[#0B1F5B] focus:outline-none focus:ring-1 focus:ring-[#0B1F5B]"
                     />
                   </div>
 
@@ -172,7 +172,7 @@ export function ApplyStallModal({
                     <button
                       type="submit"
                       disabled={loading}
-                      className="w-full py-3 bg-[#B95335] hover:bg-[#98432B] text-white font-bold text-xs rounded-lg transition-colors flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+                      className="w-full py-3 bg-[#0B1F5B] hover:bg-[#98432B] text-white font-bold text-xs rounded-lg transition-colors flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
                     >
                       {loading ? (
                         <>

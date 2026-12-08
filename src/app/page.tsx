@@ -30,12 +30,12 @@ export default async function HomePage() {
   ];
 
   return (
-    <div className="space-y-0 pb-24 overflow-x-clip bg-[#F7F7F5]">
+    <div className="space-y-0 pb-24 overflow-x-clip bg-[#EEF1F9]">
       {/* Restored White-Grid Splash Screen */}
       <SplashScreen />
 
       {/* FULL-BLEED NIGHT MARKET HERO (Exact Reference Proportions) */}
-      <section className="relative min-h-[calc(100vh-8.5rem)] min-h-[540px] flex items-center bg-[#0A0A0A] text-[#FFFFFF] overflow-hidden border-b-2 border-[#0A0A0A]">
+      <section className="relative min-h-[calc(100vh-8.5rem)] min-h-[540px] flex items-center bg-[#0B1F5B] text-[#FFFFFF] overflow-hidden border-b-2 border-[#0B1F5B]">
         {/* Background Market Photography */}
         <img
           src="/images/hero-chennai-market.jpg"
@@ -48,7 +48,7 @@ export default async function HomePage() {
           className="absolute inset-0"
           style={{
             background:
-              'linear-gradient(90deg, rgba(8,10,16,0.94) 0%, rgba(8,10,16,0.82) 38%, rgba(8,10,16,0.35) 68%, rgba(8,10,16,0.18) 100%)',
+              'linear-gradient(90deg, rgba(11,31,91,0.94) 0%, rgba(11,31,91,0.82) 38%, rgba(11,31,91,0.35) 68%, rgba(11,31,91,0.18) 100%)',
           }}
         />
 
@@ -56,14 +56,14 @@ export default async function HomePage() {
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 sm:gap-10">
             {/* Left Editorial Headline & CTAs */}
             <div className="max-w-xl space-y-4 sm:space-y-5">
-              <div className="inline-flex items-center gap-2 text-[11px] font-mono font-bold uppercase tracking-widest text-[#D4FF00]">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#D4FF00] ring-4 ring-[#D4FF00]/25" />
+              <div className="inline-flex items-center gap-2 text-[11px] font-mono font-bold uppercase tracking-widest text-[#D6A63A]">
+                <span className="w-2.5 h-2.5 rounded-full bg-[#D6A63A] ring-4 ring-[#D6A63A]/25" />
                 <span>CHENNAI, UNLEASHED</span>
               </div>
 
               <h1 className="text-4xl sm:text-6xl lg:text-[68px] font-black tracking-tight leading-[0.96] sm:leading-[0.94] uppercase">
                 <span className="block text-[#FFFFFF]">MAKE A BIGGER</span>
-                <span className="block text-[#D4FF00] mt-1">MARK.</span>
+                <span className="block text-[#D6A63A] mt-1">MARK.</span>
               </h1>
 
               <p className="text-sm sm:text-lg text-[#E5E5E0] max-w-md leading-relaxed font-normal">
@@ -74,7 +74,7 @@ export default async function HomePage() {
               <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3 sm:gap-3.5 pt-1">
                 <Link
                   href={bookStallHref}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg bg-[#D4FF00] hover:bg-[#FFFFFF] text-[#0A0A0A] font-extrabold text-xs sm:text-sm transition-all shadow-ink-sm"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg bg-[#D6A63A] hover:bg-[#FFFFFF] text-[#0B1F5B] font-extrabold text-xs sm:text-sm transition-all shadow-ink-sm"
                 >
                   <span>Book a stall</span>
                   <ArrowUpRight className="w-4 h-4" />
@@ -82,7 +82,7 @@ export default async function HomePage() {
 
                 <a
                   href="#formats"
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg bg-[#0A0A0A]/55 hover:bg-[#0A0A0A]/85 text-[#FFFFFF] border border-[#FFFFFF]/35 backdrop-blur-xs font-bold text-xs sm:text-sm transition-colors"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg bg-[#0B1F5B]/55 hover:bg-[#0B1F5B]/85 text-[#FFFFFF] border border-[#FFFFFF]/35 backdrop-blur-xs font-bold text-xs sm:text-sm transition-colors"
                 >
                   <span>Explore event formats</span>
                   <ArrowDown className="w-4 h-4" />
@@ -96,14 +96,14 @@ export default async function HomePage() {
 
             {/* Bottom-Right Tilted Acid-Lime Sticker Card */}
             <div className="self-start lg:self-end lg:mb-2">
-              <div className="relative bg-[#D4FF00] text-[#0A0A0A] border-2 border-[#0A0A0A] shadow-ink p-4 sm:p-6 w-48 sm:w-56 rotate-2 hover:rotate-0 transition-transform">
-                <Sparkles className="w-4 h-4 text-[#FF3B1D] fill-[#FF3B1D] absolute top-3.5 right-3.5" />
+              <div className="relative bg-[#D6A63A] text-[#0B1F5B] border-2 border-[#0B1F5B] shadow-ink p-4 sm:p-6 w-48 sm:w-56 rotate-2 hover:rotate-0 transition-transform">
+                <Sparkles className="w-4 h-4 text-[#D6A63A] fill-[#D6A63A] absolute top-3.5 right-3.5" />
                 <div className="text-xl sm:text-2xl font-black leading-[1.05] uppercase tracking-tight pr-4">
                   YOUR NEXT
                   <br />
                   SELL-OUT
                 </div>
-                <div className="mt-2.5 text-[10px] font-mono font-bold uppercase tracking-wider text-[#0A0A0A]/80">
+                <div className="mt-2.5 text-[10px] font-mono font-bold uppercase tracking-wider text-[#0B1F5B]/80">
                   STARTS HERE · CHENNAI
                 </div>
               </div>
@@ -113,14 +113,14 @@ export default async function HomePage() {
       </section>
 
       {/* FULL-WIDTH ACID-LIME MARQUEE STRIP */}
-      <div className="bg-[#D4FF00] text-[#0A0A0A] border-b-2 border-[#0A0A0A] py-3 overflow-hidden">
+      <div className="bg-[#D6A63A] text-[#0B1F5B] border-b-2 border-[#0B1F5B] py-3 overflow-hidden">
         <div className="animate-marquee items-center gap-8">
           {[...marqueeItems, ...marqueeItems].map((label, idx) => (
             <span
               key={idx}
               className="inline-flex items-center gap-3 text-xs font-mono font-black uppercase tracking-widest whitespace-nowrap"
             >
-              <Sparkles className="w-3.5 h-3.5 text-[#FF3B1D]" />
+              <Sparkles className="w-3.5 h-3.5 text-[#D6A63A]" />
               <span>{label}</span>
             </span>
           ))}
@@ -133,10 +133,10 @@ export default async function HomePage() {
         className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 sm:pt-16 pb-8 sm:pb-12 space-y-8 sm:space-y-12 scroll-mt-24"
       >
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-6">
-          <h2 className="text-3xl sm:text-5xl font-black text-[#0A0A0A] tracking-tight leading-[0.98] uppercase max-w-md">
+          <h2 className="text-3xl sm:text-5xl font-black text-[#0B1F5B] tracking-tight leading-[0.98] uppercase max-w-md">
             FIND YOUR KIND OF CROWD.
           </h2>
-          <p className="text-sm text-[#5C5C66] max-w-sm leading-relaxed">
+          <p className="text-sm text-[#5C657E] max-w-sm leading-relaxed">
             From a campus full of new finds to a lively weekend bazaar, we bring the right brands together with the right people across Chennai.
           </p>
         </div>
@@ -184,16 +184,16 @@ export default async function HomePage() {
               <TiltCard3D intensity={7}>
                 <Link
                   href={bookStallHref}
-                  className="group relative block h-80 sm:h-88 rounded-2xl overflow-hidden border-2 border-[#0A0A0A] shadow-ink bg-[#0A0A0A]"
+                  className="group relative block h-80 sm:h-88 rounded-2xl overflow-hidden border-2 border-[#0B1F5B] shadow-ink bg-[#0B1F5B]"
                 >
                   <img
                     src={card.image}
                     alt={card.title}
                     className={`absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 ${card.imgClass}`}
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#0A0A0A]/85 via-[#0A0A0A]/20 to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#0B1F5B]/85 via-[#0B1F5B]/20 to-transparent" />
 
-                  <span className="absolute top-3.5 left-3.5 w-9 h-9 rounded-full bg-[#D4FF00] text-[#0A0A0A] border border-[#0A0A0A] font-mono text-xs font-black flex items-center justify-center shadow-ink-sm">
+                  <span className="absolute top-3.5 left-3.5 w-9 h-9 rounded-full bg-[#D6A63A] text-[#0B1F5B] border border-[#0B1F5B] font-mono text-xs font-black flex items-center justify-center shadow-ink-sm">
                     {card.num}
                   </span>
 
@@ -213,36 +213,36 @@ export default async function HomePage() {
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-10 space-y-10">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
-            <span className="inline-flex items-center gap-1.5 text-xs font-mono font-bold uppercase tracking-widest text-[#0A0A0A] bg-[#D4FF00] px-3.5 py-1 rounded-full border-2 border-[#0A0A0A]">
+            <span className="inline-flex items-center gap-1.5 text-xs font-mono font-bold uppercase tracking-widest text-[#0B1F5B] bg-[#D6A63A] px-3.5 py-1 rounded-full border-2 border-[#0B1F5B]">
               What Event.updates Does
             </span>
-            <h2 className="text-3xl sm:text-4xl font-black text-[#0A0A0A] tracking-tight mt-3">
+            <h2 className="text-3xl sm:text-4xl font-black text-[#0B1F5B] tracking-tight mt-3">
               We Create the Crowd. You Showcase Your Brand.
             </h2>
           </div>
-          <p className="text-sm text-[#5C5C66] max-w-md">
+          <p className="text-sm text-[#5C657E] max-w-md">
             From buzzing college cultural fests to weekend apartment carnivals in Chennai, we handle the venue, curation, and stall spaces.
           </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-7">
           <TiltCard3D intensity={8}>
-            <div className="h-full bg-[#FFFFFF] rounded-3xl border-2 border-[#0A0A0A] shadow-ink p-7 space-y-4">
-              <div className="w-12 h-12 rounded-2xl bg-[#D4FF00] text-[#0A0A0A] border-2 border-[#0A0A0A] flex items-center justify-center">
+            <div className="h-full bg-[#FFFFFF] rounded-3xl border-2 border-[#0B1F5B] shadow-ink p-7 space-y-4">
+              <div className="w-12 h-12 rounded-2xl bg-[#D6A63A] text-[#0B1F5B] border-2 border-[#0B1F5B] flex items-center justify-center">
                 <GraduationCap className="w-6 h-6" />
               </div>
-              <h3 className="text-xl font-black text-[#0A0A0A]">
+              <h3 className="text-xl font-black text-[#0B1F5B]">
                 College &amp; University Pop-Ups
               </h3>
-              <p className="text-xs sm:text-sm text-[#5C5C66] leading-relaxed">
+              <p className="text-xs sm:text-sm text-[#5C657E] leading-relaxed">
                 We organize vibrant stall zones inside Chennai&apos;s top engineering, arts, and business colleges during cultural fests, sympo days, and campus carnivals.
               </p>
             </div>
           </TiltCard3D>
 
           <TiltCard3D intensity={8}>
-            <div className="h-full bg-[#0A0A0A] text-[#FFFFFF] rounded-3xl border-2 border-[#0A0A0A] shadow-ink p-7 space-y-4">
-              <div className="w-12 h-12 rounded-2xl bg-[#D4FF00] text-[#0A0A0A] border-2 border-[#FFFFFF] flex items-center justify-center">
+            <div className="h-full bg-[#0B1F5B] text-[#FFFFFF] rounded-3xl border-2 border-[#0B1F5B] shadow-ink p-7 space-y-4">
+              <div className="w-12 h-12 rounded-2xl bg-[#D6A63A] text-[#0B1F5B] border-2 border-[#FFFFFF] flex items-center justify-center">
                 <Building2 className="w-6 h-6" />
               </div>
               <h3 className="text-xl font-black text-[#FFFFFF]">
@@ -255,14 +255,14 @@ export default async function HomePage() {
           </TiltCard3D>
 
           <TiltCard3D intensity={8}>
-            <div className="h-full bg-[#FFFFFF] rounded-3xl border-2 border-[#0A0A0A] shadow-ink p-7 space-y-4">
-              <div className="w-12 h-12 rounded-2xl bg-[#D4FF00] text-[#0A0A0A] border-2 border-[#0A0A0A] flex items-center justify-center">
+            <div className="h-full bg-[#FFFFFF] rounded-3xl border-2 border-[#0B1F5B] shadow-ink p-7 space-y-4">
+              <div className="w-12 h-12 rounded-2xl bg-[#D6A63A] text-[#0B1F5B] border-2 border-[#0B1F5B] flex items-center justify-center">
                 <Briefcase className="w-6 h-6" />
               </div>
-              <h3 className="text-xl font-black text-[#0A0A0A]">
+              <h3 className="text-xl font-black text-[#0B1F5B]">
                 Malls, Tech Parks &amp; City Expos
               </h3>
-              <p className="text-xs sm:text-sm text-[#5C5C66] leading-relaxed">
+              <p className="text-xs sm:text-sm text-[#5C657E] leading-relaxed">
                 From IT corridor lunchtime pop-ups to Besant Nagar weekend fleas, book verified stalls with canopies, tables, and power ready on arrival.
               </p>
             </div>

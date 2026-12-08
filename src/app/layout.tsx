@@ -50,7 +50,7 @@ export default async function RootLayout({
       lang="en"
       className={`${spaceGrotesk.variable} ${jakartaSans.variable} ${jetbrainsMono.variable} ${caveat.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-[#FAF7F4] text-[#0A0A0A] font-sans selection:bg-[#FF4A1C] selection:text-[#FFFFFF]">
+      <body className="min-h-full flex flex-col bg-[#F6F7FB] text-[#0B1F5B] font-sans selection:bg-[#D6A63A] selection:text-[#FFFFFF]">
         <Navbar initialSession={session} />
         <main className="flex-1">{children}</main>
         <Footer />

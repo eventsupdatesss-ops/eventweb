@@ -41,7 +41,7 @@ export function AdminVendorDecision({
         <button
           onClick={() => handleDecision('verified')}
           disabled={loading}
-          className="px-3.5 py-2 bg-[#D4FF00] hover:bg-[#0A0A0A] text-[#0A0A0A] hover:text-[#D4FF00] border-2 border-[#0A0A0A] font-extrabold text-xs rounded-xl flex items-center gap-1.5 cursor-pointer disabled:opacity-50 transition-colors"
+          className="px-3.5 py-2 bg-[#D6A63A] hover:bg-[#0B1F5B] text-[#0B1F5B] hover:text-[#D6A63A] border-2 border-[#0B1F5B] font-extrabold text-xs rounded-xl flex items-center gap-1.5 cursor-pointer disabled:opacity-50 transition-colors"
         >
           {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
           Verify Vendor
@@ -52,7 +52,7 @@ export function AdminVendorDecision({
         <button
           onClick={() => handleDecision('rejected')}
           disabled={loading}
-          className="px-3.5 py-2 bg-[#FFFFFF] hover:bg-[#FFF2EF] text-[#0A0A0A] hover:text-[#FF3B1D] border-2 border-[#0A0A0A] font-bold text-xs rounded-xl flex items-center gap-1 cursor-pointer disabled:opacity-50 transition-colors"
+          className="px-3.5 py-2 bg-[#FFFFFF] hover:bg-[#FFF2EF] text-[#0B1F5B] hover:text-[#D6A63A] border-2 border-[#0B1F5B] font-bold text-xs rounded-xl flex items-center gap-1 cursor-pointer disabled:opacity-50 transition-colors"
         >
           <X className="w-3.5 h-3.5" />
           Decline

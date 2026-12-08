@@ -4,7 +4,7 @@
 import crypto from 'crypto';
 import { cookies } from 'next/headers';
 
-export type PortalRole = 'vendor' | 'admin';
+export type PortalRole = 'vendor' | 'organizer' | 'admin';
 
 export interface SessionUser {
   userId: string;

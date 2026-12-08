@@ -2,7 +2,7 @@
 'use client';
 
 import { Suspense, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import {
   Mail,
   Phone,
@@ -37,8 +37,12 @@ function GoogleLogo() {
   );
 }
 
-function VendorAuthInner() {
+function PortalAuthInner() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const initialRole = searchParams.get('role') === 'organizer' ? 'organizer' : 'vendor';
+
+  const [role, setRole] = useState<'vendor' | 'organizer'>(initialRole);
   const [mode, setMode] = useState<'signup' | 'login'>('signup');
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
@@ -51,12 +55,11 @@ function VendorAuthInner() {
     setError(null);
 
     try {
-      // Persist any entered signup details (or sign in directly with Google)
       const res = await fetch('/api/v1/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          role: 'vendor',
+          role,
           mode: isSignUp ? 'signup' : 'login',
           provider: 'google',
           name: isSignUp ? name.trim() || undefined : undefined,
@@ -70,20 +73,21 @@ function VendorAuthInner() {
         throw new Error(payload.error?.message || 'Sign in failed');
       }
 
-      // If live Supabase Google OAuth is explicitly enabled, initiate OAuth redirect
       if (process.env.NEXT_PUBLIC_ENABLE_GOOGLE_OAUTH === 'true') {
         const supabase = createClient();
         const { error: oauthErr } = await supabase.auth.signInWithOAuth({
           provider: 'google',
           options: {
-            redirectTo: `${window.location.origin}/auth/callback`,
+            redirectTo: `${window.location.origin}/auth/callback?role=${role}`,
           },
         });
         if (oauthErr) throw new Error(oauthErr.message);
         return;
       }
 
-      router.push(payload.data.redirectTo || '/vendor/onboarding');
+      router.push(
+        payload.data.redirectTo || (role === 'organizer' ? '/organizer' : '/vendor/onboarding')
+      );
       router.refresh();
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Unable to continue');
@@ -97,60 +101,102 @@ function VendorAuthInner() {
   }
 
   return (
-    <div className="min-h-[82vh] flex items-center justify-center px-4 py-12 bg-[#F7F7F5] bg-grid-pattern">
-      <div className="max-w-4xl w-full bg-[#FFFFFF] rounded-[28px] border-2 border-[#0A0A0A] shadow-ink-lg overflow-hidden grid grid-cols-1 lg:grid-cols-12">
-        {/* Left Atmospheric Visual Showcase */}
-        <div className="lg:col-span-5 relative bg-[#0A0A0A] text-[#FFFFFF] p-7 sm:p-8 flex flex-col justify-between overflow-hidden min-h-[260px]">
+    <div className="min-h-[85vh] flex items-center justify-center px-4 py-10 sm:py-12 bg-grid-pattern">
+      <div className="max-w-4xl w-full bg-[#FFFFFF] rounded-[28px] border-2 border-[#0B1F5B] shadow-ink-lg overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+        {/* Left Brand Panel (Sapphire Blue + Antique Gold) */}
+        <div className="lg:col-span-5 relative bg-[#0B1F5B] text-[#FFFFFF] p-7 sm:p-8 flex flex-col justify-between overflow-hidden min-h-[260px]">
           <img
-            src="/images/hero-chennai-market.jpg"
-            alt="Chennai Night Market"
-            className="absolute inset-0 w-full h-full object-cover opacity-50"
+            src="/images/event-college-fest.jpg"
+            alt="Chennai Pop-Up Market"
+            className="absolute inset-0 w-full h-full object-cover opacity-20"
           />
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                'linear-gradient(180deg, rgba(10,10,10,0.75) 0%, rgba(10,10,10,0.88) 100%)',
-            }}
-          />
-
-          <div className="relative z-10 space-y-5">
-            <div className="inline-flex items-center px-3.5 py-1.5 rounded-full bg-[#FFFFFF] border-2 border-[#0A0A0A] shadow-ink-sm">
-              <img
-                src="/brand/logo.png"
-                alt="Event.updates"
-                className="h-7 w-auto object-contain"
-              />
+          <div className="relative z-10 space-y-4">
+            <div className="inline-flex items-center px-3 py-1.5 rounded-full bg-[#FFFFFF] border-2 border-[#D6A63A]">
+              <img src="/brand/logo.png" alt="Event.updates" className="h-7 w-auto" />
             </div>
 
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#D4FF00] text-[#0A0A0A] text-[10px] font-mono font-black uppercase tracking-wider">
-              <MapPin className="w-3 h-3" />
-              Chennai · Vendor Access
-            </div>
-
-            <h2 className="text-2xl sm:text-3xl font-black uppercase leading-[1.02] tracking-tight">
-              Set Up Shop at{' '}
-              <span className="text-[#D4FF00]">Chennai&apos;s Top Pop-Ups.</span>
+            <h2 className="text-2xl sm:text-3xl font-black leading-tight tracking-tight">
+              {role === 'organizer' ? (
+                <>
+                  Host Pop-Ups &amp; Manage{' '}
+                  <span className="text-[#D6A63A]">Chennai Stalls</span>
+                </>
+              ) : (
+                <>
+                  Book Stalls Across{' '}
+                  <span className="text-[#D6A63A]">Chennai&apos;s Best Crowds</span>
+                </>
+              )}
             </h2>
+
+            <p className="text-xs text-[#D6DDF0] leading-relaxed">
+              {role === 'organizer'
+                ? 'Load your venue location, set stall counts & pricing, and issue verified digital passes to vendors.'
+                : 'Sign up with your details and Google account to complete vendor KYC, upload products, and get stall passes.'}
+            </p>
           </div>
 
-          <div className="relative z-10 space-y-2.5 pt-6 text-xs text-[#E5E5E0]">
-            {[
-              'College cultural fests & campus bazaars',
-              'Weekend apartment community carnivals',
-              'Direct stall booking & product showcase',
-            ].map((item) => (
-              <div key={item} className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-[#D4FF00] shrink-0" />
+          <div className="relative z-10 pt-6 space-y-2.5 text-xs">
+            <div className="flex items-center gap-2 text-[#D6A63A] font-bold">
+              <MapPin className="w-3.5 h-3.5 shrink-0" />
+              <span>Colleges · Apartments · Tech Parks · Fleas</span>
+            </div>
+            {(role === 'organizer'
+              ? [
+                  'Load Venue Location & Address',
+                  'Set Stall Counts & Pricing Tiers',
+                  'Approve Vendors & Issue Digital Passes',
+                ]
+              : [
+                  'Vendor KYC & Aadhaar Verification',
+                  'Product List & Image Uploads',
+                  'Digital Stall Passes from Organizers & Admin',
+                ]
+            ).map((item) => (
+              <div key={item} className="flex items-center gap-2 text-[#FFFFFF]">
+                <CheckCircle2 className="w-3.5 h-3.5 text-[#D6A63A] shrink-0" />
                 <span>{item}</span>
               </div>
             ))}
           </div>
         </div>
 
-        {/* Right Sign Up / Google Login */}
-        <div className="lg:col-span-7 p-7 sm:p-10 space-y-6 flex flex-col justify-center">
-          <div className="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-[#EFEFEB] border-2 border-[#0A0A0A]">
+        {/* Right Form Panel */}
+        <div className="lg:col-span-7 p-6 sm:p-10 space-y-5 flex flex-col justify-center">
+          {/* Role Switcher: Vendor vs Organizer */}
+          <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-[#EEF1F9] border-2 border-[#0B1F5B]">
+            <button
+              type="button"
+              onClick={() => {
+                setRole('vendor');
+                setError(null);
+              }}
+              className={`py-2 rounded-lg text-xs font-black transition-colors cursor-pointer ${
+                role === 'vendor'
+                  ? 'bg-[#0B1F5B] text-[#D6A63A]'
+                  : 'text-[#0B1F5B] hover:bg-[#FFFFFF]'
+              }`}
+            >
+              Vendor Portal
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setRole('organizer');
+                setError(null);
+              }}
+              className={`py-2 rounded-lg text-xs font-black transition-colors cursor-pointer ${
+                role === 'organizer'
+                  ? 'bg-[#0B1F5B] text-[#D6A63A]'
+                  : 'text-[#0B1F5B] hover:bg-[#FFFFFF]'
+              }`}
+            >
+              Organizer Portal
+            </button>
+          </div>
+
+          {/* Sign Up / Login Toggle */}
+          <div className="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-[#EEF1F9] border-2 border-[#0B1F5B]">
             <button
               type="button"
               onClick={() => {
@@ -159,13 +205,12 @@ function VendorAuthInner() {
               }}
               className={`py-2.5 rounded-xl text-xs font-extrabold transition-all cursor-pointer ${
                 mode === 'signup'
-                  ? 'bg-[#D4FF00] text-[#0A0A0A] border border-[#0A0A0A] shadow-ink-sm'
-                  : 'text-[#5C5C66] hover:text-[#0A0A0A]'
+                  ? 'bg-[#D6A63A] text-[#0B1F5B] shadow-ink-sm'
+                  : 'text-[#5C657E] hover:text-[#0B1F5B]'
               }`}
             >
-              Vendor Sign Up
+              Sign Up
             </button>
-
             <button
               type="button"
               onClick={() => {
@@ -174,17 +219,17 @@ function VendorAuthInner() {
               }}
               className={`py-2.5 rounded-xl text-xs font-extrabold transition-all cursor-pointer ${
                 mode === 'login'
-                  ? 'bg-[#0A0A0A] text-[#D4FF00] shadow-ink-sm'
-                  : 'text-[#5C5C66] hover:text-[#0A0A0A]'
+                  ? 'bg-[#D6A63A] text-[#0B1F5B] shadow-ink-sm'
+                  : 'text-[#5C657E] hover:text-[#0B1F5B]'
               }`}
             >
-              Vendor Login
+              Login
             </button>
           </div>
 
           {error && (
-            <div className="p-3.5 rounded-xl bg-[#FFF2EF] border-2 border-[#FF3B1D] text-[#FF3B1D] text-xs font-bold flex items-start gap-2">
-              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+            <div className="p-3.5 rounded-xl bg-[#FEE2E2] border-2 border-[#991B1B] text-[#991B1B] text-xs font-bold flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{error}</span>
             </div>
           )}
@@ -192,58 +237,58 @@ function VendorAuthInner() {
           {mode === 'signup' ? (
             <form onSubmit={handleSignUpSubmit} className="space-y-4">
               <div className="space-y-1">
-                <h1 className="text-2xl sm:text-3xl font-black text-[#0A0A0A] tracking-tight">
-                  Vendor Sign Up
+                <h1 className="text-2xl font-black text-[#0B1F5B] tracking-tight">
+                  {role === 'organizer' ? 'Organizer Sign Up' : 'Vendor Sign Up'}
                 </h1>
-                <p className="text-xs sm:text-sm text-[#5C5C66]">
-                  Fill in your name, mobile number, and email, then continue with Google to enter your shop &amp; product details.
+                <p className="text-xs text-[#5C657E]">
+                  Enter your name, mobile number, and email, then continue with Google.
                 </p>
               </div>
 
               <div>
-                <label className="block text-xs font-extrabold text-[#0A0A0A] mb-1.5">
+                <label className="block text-xs font-extrabold text-[#0B1F5B] mb-1.5">
                   Full Name *
                 </label>
                 <div className="relative">
-                  <User className="w-4 h-4 text-[#5C5C66] absolute left-3.5 top-3" />
+                  <User className="w-4 h-4 text-[#5C657E] absolute left-3.5 top-3" />
                   <input
                     type="text"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="e.g. Karthik Subramanian"
-                    className="w-full pl-10 pr-3.5 py-2.5 bg-[#F7F7F5] border-2 border-[#0A0A0A] rounded-xl text-xs font-semibold text-[#0A0A0A] focus:outline-none focus:bg-[#FFFFFF] focus:ring-2 focus:ring-[#D4FF00]"
+                    className="w-full pl-10 pr-3.5 py-2.5 bg-[#EEF1F9] border-2 border-[#0B1F5B] rounded-xl text-xs font-semibold text-[#0B1F5B] focus:outline-none focus:bg-[#FFFFFF] focus:ring-2 focus:ring-[#D6A63A]"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-extrabold text-[#0A0A0A] mb-1.5">
+                <label className="block text-xs font-extrabold text-[#0B1F5B] mb-1.5">
                   Mobile Number *
                 </label>
                 <div className="relative">
-                  <Phone className="w-4 h-4 text-[#5C5C66] absolute left-3.5 top-3" />
+                  <Phone className="w-4 h-4 text-[#5C657E] absolute left-3.5 top-3" />
                   <input
                     type="tel"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    placeholder="+91 98765 43210"
-                    className="w-full pl-10 pr-3.5 py-2.5 bg-[#F7F7F5] border-2 border-[#0A0A0A] rounded-xl text-xs font-semibold text-[#0A0A0A] focus:outline-none focus:bg-[#FFFFFF] focus:ring-2 focus:ring-[#D4FF00]"
+                    placeholder="+91 86108 73714"
+                    className="w-full pl-10 pr-3.5 py-2.5 bg-[#EEF1F9] border-2 border-[#0B1F5B] rounded-xl text-xs font-semibold text-[#0B1F5B] focus:outline-none focus:bg-[#FFFFFF] focus:ring-2 focus:ring-[#D6A63A]"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-extrabold text-[#0A0A0A] mb-1.5">
+                <label className="block text-xs font-extrabold text-[#0B1F5B] mb-1.5">
                   Email Address *
                 </label>
                 <div className="relative">
-                  <Mail className="w-4 h-4 text-[#5C5C66] absolute left-3.5 top-3" />
+                  <Mail className="w-4 h-4 text-[#5C657E] absolute left-3.5 top-3" />
                   <input
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="brand@yourstudio.in"
-                    className="w-full pl-10 pr-3.5 py-2.5 bg-[#F7F7F5] border-2 border-[#0A0A0A] rounded-xl text-xs font-semibold text-[#0A0A0A] focus:outline-none focus:bg-[#FFFFFF] focus:ring-2 focus:ring-[#D4FF00]"
+                    className="w-full pl-10 pr-3.5 py-2.5 bg-[#EEF1F9] border-2 border-[#0B1F5B] rounded-xl text-xs font-semibold text-[#0B1F5B] focus:outline-none focus:bg-[#FFFFFF] focus:ring-2 focus:ring-[#D6A63A]"
                   />
                 </div>
               </div>
@@ -251,7 +296,7 @@ function VendorAuthInner() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-3.5 px-5 rounded-xl bg-[#FFFFFF] hover:bg-[#D4FF00] text-[#0A0A0A] border-2 border-[#0A0A0A] font-black text-xs sm:text-sm flex items-center justify-center gap-2.5 transition-colors shadow-ink-sm cursor-pointer disabled:opacity-50"
+                className="w-full py-3.5 px-5 rounded-xl bg-[#0B1F5B] hover:bg-[#D6A63A] text-[#FFFFFF] hover:text-[#0B1F5B] border-2 border-[#0B1F5B] font-black text-xs sm:text-sm flex items-center justify-center gap-2.5 transition-colors shadow-ink-sm cursor-pointer disabled:opacity-50"
               >
                 {loading ? (
                   <>
@@ -269,11 +314,12 @@ function VendorAuthInner() {
           ) : (
             <div className="space-y-6 py-4">
               <div className="space-y-1.5">
-                <h1 className="text-2xl sm:text-3xl font-black text-[#0A0A0A] tracking-tight">
-                  Vendor Login
+                <h1 className="text-2xl sm:text-3xl font-black text-[#0B1F5B] tracking-tight">
+                  {role === 'organizer' ? 'Organizer Login' : 'Vendor Login'}
                 </h1>
-                <p className="text-xs sm:text-sm text-[#5C5C66]">
-                  Sign in with your Google account to access your vendor portal.
+                <p className="text-xs sm:text-sm text-[#5C657E]">
+                  Sign in with your Google account to access your{' '}
+                  {role === 'organizer' ? 'organizer' : 'vendor'} portal.
                 </p>
               </div>
 
@@ -281,7 +327,7 @@ function VendorAuthInner() {
                 type="button"
                 disabled={loading}
                 onClick={() => triggerGoogleFlow(false)}
-                className="w-full py-4 px-5 rounded-xl bg-[#FFFFFF] hover:bg-[#D4FF00] text-[#0A0A0A] border-2 border-[#0A0A0A] font-black text-sm flex items-center justify-center gap-3 transition-colors shadow-ink cursor-pointer disabled:opacity-50"
+                className="w-full py-4 px-5 rounded-xl bg-[#0B1F5B] hover:bg-[#D6A63A] text-[#FFFFFF] hover:text-[#0B1F5B] border-2 border-[#0B1F5B] font-black text-sm flex items-center justify-center gap-3 transition-colors shadow-ink cursor-pointer disabled:opacity-50"
               >
                 {loading ? (
                   <>
@@ -307,12 +353,12 @@ export default function LoginPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-[70vh] flex items-center justify-center text-xs font-mono font-bold">
+        <div className="min-h-[70vh] flex items-center justify-center text-xs font-mono font-bold text-[#0B1F5B]">
           Loading Event.updates...
         </div>
       }
     >
-      <VendorAuthInner />
+      <PortalAuthInner />
     </Suspense>
   );
 }

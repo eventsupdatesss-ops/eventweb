@@ -14,11 +14,11 @@ export function FloatingSocials() {
     >
       {/* Quick Call Popover with Both Numbers */}
       {showPhones && (
-        <div className="bg-[#0A0A0A] text-[#FFFFFF] border-2 border-[#D4FF00] rounded-2xl p-2.5 shadow-ink flex flex-col gap-1.5 min-w-[190px]">
+        <div className="bg-[#0B1F5B] text-[#FFFFFF] border-2 border-[#D6A63A] rounded-2xl p-2.5 shadow-ink flex flex-col gap-1.5 min-w-[190px]">
           <a
             href="tel:+918610873714"
             onClick={() => setShowPhones(false)}
-            className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#18181B] hover:bg-[#D4FF00] hover:text-[#0A0A0A] text-xs font-mono font-bold transition-colors"
+            className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#07143D] hover:bg-[#D6A63A] hover:text-[#0B1F5B] text-xs font-mono font-bold transition-colors"
           >
             <Phone className="w-3.5 h-3.5 shrink-0" />
             <span>+91 86108 73714</span>
@@ -26,7 +26,7 @@ export function FloatingSocials() {
           <a
             href="tel:+919345877019"
             onClick={() => setShowPhones(false)}
-            className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#18181B] hover:bg-[#D4FF00] hover:text-[#0A0A0A] text-xs font-mono font-bold transition-colors"
+            className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#07143D] hover:bg-[#D6A63A] hover:text-[#0B1F5B] text-xs font-mono font-bold transition-colors"
           >
             <Phone className="w-3.5 h-3.5 shrink-0" />
             <span>+91 93458 77019</span>
@@ -41,7 +41,7 @@ export function FloatingSocials() {
           onClick={() => setShowPhones((prev) => !prev)}
           aria-label="Call Event.updates (+91 86108 73714 / +91 93458 77019)"
           title="Call Event.updates"
-          className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#0A0A0A] hover:scale-105 text-[#FFFFFF] border-2 border-[#FFFFFF] shadow-ink flex items-center justify-center transition-transform cursor-pointer"
+          className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#0B1F5B] hover:scale-105 text-[#D6A63A] border-2 border-[#D6A63A] shadow-ink flex items-center justify-center transition-transform cursor-pointer"
         >
           <Phone className="w-5 h-5 fill-current" />
         </button>
