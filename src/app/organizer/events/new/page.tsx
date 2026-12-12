@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic';
 export default async function NewEventPage() {
   const session = await getSession();
   if (!session || (session.role !== 'organizer' && session.role !== 'admin')) {
-    redirect('/login?role=organizer');
+    redirect('/organizer/login');
   }
 
   const [profile, events, passes] = await Promise.all([

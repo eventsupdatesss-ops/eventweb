@@ -37,16 +37,16 @@ export function AdminEventDecision({
       <button
         onClick={() => handleDecision('approved')}
         disabled={loading}
-        className="px-3 py-1.5 bg-[#287653] hover:bg-[#1E5A3F] text-white font-semibold text-xs rounded-lg flex items-center gap-1 cursor-pointer disabled:opacity-50 transition-colors"
+        className="px-4 py-2 btn-gold-silk font-black text-xs rounded-full flex items-center gap-1.5 cursor-pointer disabled:opacity-50 transition-all"
       >
         {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
-        Approve & Publish
+        Approve &amp; Publish
       </button>
 
       <button
         onClick={() => handleDecision('rejected')}
         disabled={loading}
-        className="px-3 py-1.5 bg-[#FFFFFF] border border-[#E5E0D7] text-[#0B1F5B] hover:bg-[#F7F5F0] hover:text-[#B33A3A] text-xs font-medium rounded-lg cursor-pointer disabled:opacity-50 transition-colors"
+        className="px-4 py-2 bg-red-500/15 border border-red-400/40 text-red-200 hover:bg-red-500/30 text-xs font-bold rounded-full cursor-pointer disabled:opacity-50 transition-colors"
       >
         Decline
       </button>

@@ -62,9 +62,11 @@ export async function POST(request: Request) {
     return NextResponse.json({ data: pass }, { status: 201 });
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : 'Failed to issue stall pass';
+    const isAvailability = message.toLowerCase().includes('remaining');
     return NextResponse.json(
       { error: { code: 'PASS_ISSUE_FAILED', message } },
-      { status: 500 }
+      { status: isAvailability ? 400 : 500 }
     );
   }
 }
+

@@ -4,6 +4,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ShieldCheck, Mail, Lock, ArrowRight, Loader2, AlertCircle, Sparkles } from 'lucide-react';
+import { SilkPortalShell } from '@/components/portal/SilkPortalShell';
 
 export function SuriyabLoginClient() {
   const router = useRouter();
@@ -56,110 +57,115 @@ export function SuriyabLoginClient() {
   }
 
   return (
-    <div className="min-h-[82vh] flex items-center justify-center px-4 py-12 bg-grid-pattern">
-      <div className="max-w-md w-full bg-[#FFFFFF] rounded-3xl border-2 border-[#0B1F5B] shadow-ink-lg overflow-hidden">
-        <div className="bg-[#0B1F5B] px-6 py-5 flex items-center justify-between border-b-2 border-[#0B1F5B]">
-          <div className="bg-[#FFFFFF] px-3 py-1.5 rounded-xl border border-[#D6A63A]">
-            <img src="/brand/logo.png" alt="Event.updates" className="h-7 w-auto object-contain" />
-          </div>
-          <span className="inline-flex items-center gap-1.5 text-[10px] font-mono font-bold uppercase tracking-widest text-[#D6A63A]">
-            <ShieldCheck className="w-3.5 h-3.5" />
-            ADMIN ACCESS
-          </span>
-        </div>
-
-        <div className="p-6 sm:p-8 space-y-5">
-          <div className="space-y-1">
-            <h1 className="text-2xl font-black text-[#0B1F5B] tracking-tight">
-              Admin Portal Sign-In
-            </h1>
-            <p className="text-xs text-[#5C657E]">
-              Sign in to review vendor registrations, Aadhaar uploads, product catalogs, and Chennai event listings.
-            </p>
+    <SilkPortalShell>
+      <div className="min-h-[82vh] flex items-center justify-center px-4 py-12">
+        <div className="max-w-md w-full bg-[#050507]/95 backdrop-blur-xl border border-[#DDB24A]/35 shadow-[0_24px_60px_rgba(0,0,0,0.9)] rounded-3xl overflow-hidden">
+          <div className="bg-gradient-to-r from-[#0E0E12] to-[#000000] px-6 py-5 flex items-center justify-between border-b border-[#DDB24A]/30">
+            <div className="bg-[#FFFFFF] px-3 py-1.5 rounded-full border-2 border-[#DDB24A]">
+              <img src="/brand/logo.png" alt="Event.updates" className="h-7 w-auto object-contain" />
+            </div>
+            <span className="inline-flex items-center gap-1.5 text-[10px] font-mono font-bold uppercase tracking-widest text-[#DDB24A]">
+              <ShieldCheck className="w-3.5 h-3.5" />
+              ADMIN ACCESS
+            </span>
           </div>
 
-          {error && (
-            <div className="p-3.5 rounded-xl bg-[#FFF2EF] border-2 border-[#D6A63A] text-[#D6A63A] text-xs font-bold flex items-start gap-2">
-              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-              <span>{error}</span>
-            </div>
-          )}
-
-          <form onSubmit={handleAdminLogin} className="space-y-4">
-            <div>
-              <label className="block text-xs font-extrabold text-[#0B1F5B] mb-1.5">
-                Administrator Email *
-              </label>
-              <div className="relative">
-                <Mail className="w-4 h-4 text-[#5C657E] absolute left-3.5 top-3" />
-                <input
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="admin@event.updates"
-                  className="w-full pl-10 pr-3.5 py-2.5 bg-[#EEF1F9] border-2 border-[#0B1F5B] rounded-xl text-xs font-medium text-[#0B1F5B] focus:outline-none focus:bg-[#FFFFFF]"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-xs font-extrabold text-[#0B1F5B] mb-1.5">
-                Password *
-              </label>
-              <div className="relative">
-                <Lock className="w-4 h-4 text-[#5C657E] absolute left-3.5 top-3" />
-                <input
-                  type="password"
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Enter admin password"
-                  className="w-full pl-10 pr-3.5 py-2.5 bg-[#EEF1F9] border-2 border-[#0B1F5B] rounded-xl text-xs font-medium text-[#0B1F5B] focus:outline-none focus:bg-[#FFFFFF]"
-                />
-              </div>
-              <p className="text-[11px] font-mono text-[#5C657E] mt-1.5">
-                Default: <strong className="text-[#0B1F5B]">admin@event.updates</strong> /{' '}
-                <strong className="text-[#0B1F5B]">eventupdates-admin</strong>
+          <div className="p-6 sm:p-8 space-y-5">
+            <div className="space-y-1">
+              <h1 className="text-2xl font-black text-[#FFFFFF] tracking-tight">
+                Admin Portal{' '}
+                <span className="text-gold-gradient">
+                  Sign-In
+                </span>
+              </h1>
+              <p className="text-xs text-[#B8C4E0]">
+                Sign in to review vendor registrations, Aadhaar uploads, product catalogs, and Chennai event listings.
               </p>
             </div>
 
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full py-3.5 px-4 rounded-xl bg-[#0B1F5B] hover:bg-[#D6A63A] text-[#FFFFFF] hover:text-[#0B1F5B] border-2 border-[#0B1F5B] font-extrabold text-xs flex items-center justify-center gap-2 transition-all shadow-ink-sm cursor-pointer disabled:opacity-50"
-            >
-              {loading ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  Verifying...
-                </>
-              ) : (
-                <>
-                  Enter Admin Dashboard
-                  <ArrowRight className="w-4 h-4" />
-                </>
-              )}
-            </button>
-          </form>
+            {error && (
+              <div className="p-3.5 rounded-xl bg-red-500/15 border border-red-400/40 text-red-200 text-xs font-bold flex items-start gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                <span>{error}</span>
+              </div>
+            )}
 
-          <div className="pt-3 border-t border-[#E0E0DA]">
-            <button
-              type="button"
-              disabled={loading}
-              onClick={handleDemoAdmin}
-              className="w-full py-2.5 px-3.5 rounded-xl bg-[#EEF1F9] hover:bg-[#D6A63A] border border-[#0B1F5B] text-xs font-bold text-[#0B1F5B] flex items-center justify-between transition-colors cursor-pointer"
-            >
-              <span className="inline-flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5" />
-                Quick Admin Access
-              </span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
+            <form onSubmit={handleAdminLogin} className="space-y-4">
+              <div>
+                <label className="block text-xs font-extrabold text-[#DDB24A] mb-1.5">
+                  Administrator Email *
+                </label>
+                <div className="relative">
+                  <Mail className="w-4 h-4 text-[#DDB24A] absolute left-3.5 top-3" />
+                  <input
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="admin@event.updates"
+                    className="w-full pl-10 pr-3.5 py-2.5 bg-[#000000]/85 border border-[#DDB24A]/35 rounded-xl text-xs font-medium text-[#FFFFFF] placeholder-[#7D8BB2] focus:outline-none focus:border-[#DDB24A]"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-extrabold text-[#DDB24A] mb-1.5">
+                  Password *
+                </label>
+                <div className="relative">
+                  <Lock className="w-4 h-4 text-[#DDB24A] absolute left-3.5 top-3" />
+                  <input
+                    type="password"
+                    required
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Enter admin password"
+                    className="w-full pl-10 pr-3.5 py-2.5 bg-[#000000]/85 border border-[#DDB24A]/35 rounded-xl text-xs font-medium text-[#FFFFFF] placeholder-[#7D8BB2] focus:outline-none focus:border-[#DDB24A]"
+                  />
+                </div>
+                <p className="text-[11px] font-mono text-[#B8C4E0] mt-1.5">
+                  Default: <strong className="text-[#F7E3A8]">admin@event.updates</strong> /{' '}
+                  <strong className="text-[#F7E3A8]">eventupdates-admin</strong>
+                </p>
+              </div>
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full py-3.5 px-4 rounded-full btn-gold-silk font-black text-xs flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50"
+              >
+                {loading ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    Verifying...
+                  </>
+                ) : (
+                  <>
+                    Enter Admin Dashboard
+                    <ArrowRight className="w-4 h-4" />
+                  </>
+                )}
+              </button>
+            </form>
+
+            <div className="pt-3 border-t border-[#DDB24A]/20">
+              <button
+                type="button"
+                disabled={loading}
+                onClick={handleDemoAdmin}
+                className="w-full py-2.5 px-4 rounded-full bg-[#0A0A0E]/90 border border-[#DDB24A]/30 hover:border-[#DDB24A] text-xs font-bold text-[#F7E3A8] flex items-center justify-between transition-colors cursor-pointer"
+              >
+                <span className="inline-flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5 text-[#DDB24A]" />
+                  Quick Admin Access
+                </span>
+                <ArrowRight className="w-3.5 h-3.5 text-[#DDB24A]" />
+              </button>
+            </div>
           </div>
         </div>
       </div>
-    </div>
+    </SilkPortalShell>
   );
 }
 

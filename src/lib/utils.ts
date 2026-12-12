@@ -72,3 +72,20 @@ export function getEventCoverImage(eventCategory?: string | null, eventId?: stri
   }
   return '/images/hero-chennai-market.jpg';
 }
+
+/**
+ * Build an automatic Google Maps link for an event venue or organizer location
+ */
+export function buildGoogleMapsUrl(
+  venueName?: string | null,
+  address?: string | null,
+  city?: string | null,
+  customUrl?: string | null
+): string {
+  const trimmedCustom = (customUrl || '').trim();
+  if (trimmedCustom && /^https?:\/\//i.test(trimmedCustom)) {
+    return trimmedCustom;
+  }
+  const query = [venueName, address, city].filter((part) => part && part.trim().length > 0).join(', ');
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query || 'Chennai, India')}`;
+}

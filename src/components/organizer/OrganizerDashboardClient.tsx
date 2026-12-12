@@ -5,31 +5,19 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { OrganizerAccountRecord, OrganizerEventRecord, StallPassRecord } from '@/services/dataService';
 import type { SessionUser } from '@/lib/auth';
-import { formatPaiseToINR, formatDateOnly } from '@/lib/utils';
+import { formatDateOnly } from '@/lib/utils';
 import {
   Building2,
   MapPin,
   Plus,
-  Trash2,
-  Calendar,
   Store,
-  CheckCircle2,
-  Clock,
-  XCircle,
   Ticket,
-  Users,
   Save,
   Sparkles,
-  ShieldCheck,
+  ExternalLink,
+  Upload,
+  Image as ImageIcon,
 } from 'lucide-react';
-
-interface StallDraft {
-  name: string;
-  vendor_category: string;
-  total_capacity: string;
-  price_rupees: string;
-  description: string;
-}
 
 const EVENT_CATEGORIES = [
   'College Cultural Fest',
@@ -73,7 +61,7 @@ export function OrganizerDashboardClient({
   const [city, setCity] = useState(initialProfile?.city || 'Chennai');
   const [stateName, setStateName] = useState(initialProfile?.state || 'Tamil Nadu');
   const [pincode, setPincode] = useState(initialProfile?.pincode || '');
-  const [bio, setBio] = useState(initialProfile?.bio || '');
+  const [venueMapUrl, setVenueMapUrl] = useState(initialProfile?.venue_map_url || '');
   const [savingProfile, setSavingProfile] = useState(false);
   const [profileMsg, setProfileMsg] = useState<string | null>(null);
 
@@ -85,37 +73,18 @@ export function OrganizerDashboardClient({
   const [evAddress, setEvAddress] = useState(initialProfile?.address || '');
   const [evCity, setEvCity] = useState(initialProfile?.city || 'Chennai');
   const [evPincode, setEvPincode] = useState(initialProfile?.pincode || '');
+  const [evMapUrl, setEvMapUrl] = useState(initialProfile?.venue_map_url || '');
   const [evStartsAt, setEvStartsAt] = useState('');
   const [evEndsAt, setEvEndsAt] = useState('');
-  const [evFootfall, setEvFootfall] = useState('3500');
   const [evTotalStalls, setEvTotalStalls] = useState('25');
+  const [evPosterUrl, setEvPosterUrl] = useState('');
+  const [uploadingPoster, setUploadingPoster] = useState(false);
   const [evDescription, setEvDescription] = useState('');
-  const [stalls, setStalls] = useState<StallDraft[]>([
-    {
-      name: 'Standard Canopy Stall (6x6 ft)',
-      vendor_category: 'All Categories',
-      total_capacity: '15',
-      price_rupees: '3500',
-      description: 'Includes canopy, 1 table, 2 chairs, and lighting',
-    },
-    {
-      name: 'Premium Corner Booth (10x10 ft)',
-      vendor_category: 'All Categories',
-      total_capacity: '10',
-      price_rupees: '6000',
-      description: 'High-footfall corner spot with power socket',
-    },
-  ]);
   const [creatingEvent, setCreatingEvent] = useState(false);
   const [eventMsg, setEventMsg] = useState<string | null>(null);
 
-  // Applications / Passes State
-  const [passes, setPasses] = useState<StallPassRecord[]>(initialPasses);
-  const [decidingId, setDecidingId] = useState<string | null>(null);
-
-  const totalStallsHosted = initialEvents.reduce((sum, e) => sum + (e.total_stalls || 0), 0);
-  const issuedPassesCount = passes.filter((p) => p.pass_status === 'issued').length;
-  const pendingAppsCount = passes.filter((p) => p.application_status === 'pending').length;
+  // Passes State
+  const passes = initialPasses;
 
   async function handleSaveProfile(e: React.FormEvent) {
     e.preventDefault();
@@ -134,7 +103,7 @@ export function OrganizerDashboardClient({
           city,
           state: stateName,
           pincode,
-          bio,
+          venue_map_url: venueMapUrl || undefined,
         }),
       });
       const json = await res.json();
@@ -148,25 +117,22 @@ export function OrganizerDashboardClient({
     }
   }
 
-  function addStallTier() {
-    setStalls((prev) => [
-      ...prev,
-      {
-        name: '',
-        vendor_category: 'All Categories',
-        total_capacity: '10',
-        price_rupees: '3000',
-        description: '',
-      },
-    ]);
-  }
-
-  function updateStallTier(idx: number, field: keyof StallDraft, val: string) {
-    setStalls((prev) => prev.map((s, i) => (i === idx ? { ...s, [field]: val } : s)));
-  }
-
-  function removeStallTier(idx: number) {
-    setStalls((prev) => prev.filter((_, i) => i !== idx));
+  async function handlePosterUpload(file: File | undefined) {
+    if (!file) return;
+    setUploadingPoster(true);
+    setEventMsg(null);
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+      const res = await fetch('/api/v1/uploads/poster', { method: 'POST', body: formData });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error?.message || 'Poster upload failed');
+      setEvPosterUrl(json.data.url);
+    } catch (err: unknown) {
+      setEventMsg(err instanceof Error ? err.message : 'Poster upload failed');
+    } finally {
+      setUploadingPoster(false);
+    }
   }
 
   async function handleCreateEvent(e: React.FormEvent) {
@@ -186,19 +152,20 @@ export function OrganizerDashboardClient({
           city: evCity,
           state: stateName,
           pincode: evPincode,
+          venue_map_url: evMapUrl || venueMapUrl || undefined,
+          poster_url: evPosterUrl || undefined,
           starts_at: evStartsAt || undefined,
           ends_at: evEndsAt || undefined,
-          expected_footfall: Number(evFootfall || 2500),
           total_stalls: Number(evTotalStalls || 20),
           description: evDescription,
-          stall_types: stalls,
         }),
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error?.message || 'Failed to create event');
-      setEventMsg('Event & stalls submitted! Sent to Admin for live publication.');
+      setEventMsg('Event submitted! Sent to Admin for live publication.');
       setShowCreateForm(false);
       setEvTitle('');
+      setEvPosterUrl('');
       setEvDescription('');
       router.refresh();
     } catch (err: unknown) {
@@ -208,115 +175,51 @@ export function OrganizerDashboardClient({
     }
   }
 
-  async function handlePassDecision(passId: string, decision: 'approved' | 'rejected') {
-    setDecidingId(passId);
-    try {
-      const res = await fetch(`/api/v1/organizer/passes/${passId}/decision`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ decision }),
-      });
-      const json = await res.json();
-      if (res.ok && json.data) {
-        setPasses((prev) => prev.map((p) => (p.id === passId ? { ...p, ...json.data } : p)));
-        router.refresh();
-      }
-    } finally {
-      setDecidingId(null);
-    }
-  }
-
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8">
-      {/* Sapphire & Gold Header Banner */}
-      <div className="bg-[#0B1F5B] text-[#FFFFFF] rounded-3xl p-6 sm:p-8 border-2 border-[#0B1F5B] shadow-ink flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-        <div className="space-y-1.5">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="px-3 py-0.5 rounded-full bg-[#D6A63A] text-[#0B1F5B] text-[10px] font-mono font-black uppercase tracking-wider">
-              Organizer Portal
-            </span>
-            <span className="text-xs font-mono text-[#D6DDF0]">{session.email}</span>
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-black text-[#FFFFFF]">{orgName}</h1>
-          <p className="text-xs sm:text-sm text-[#D6DDF0] flex flex-wrap items-center gap-2">
-            <MapPin className="w-4 h-4 text-[#D6A63A] shrink-0" />
-            <span>
-              {primaryLocation
-                ? `${primaryLocation} · ${city}, ${stateName}`
-                : 'Load your venue location & stall inventory to go live'}
-            </span>
-          </p>
+      {/* Midnight Silk & Gold Header Banner */}
+      <div className="silk-glass-card rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6 relative overflow-hidden">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-12 -top-12 w-56 h-56 rounded-full bg-[#DDB24A]/12 blur-2xl"
+        />
+        <div className="relative z-10">
+          <h1 className="text-2xl sm:text-4xl font-black text-[#FFFFFF] tracking-tight">
+            {orgName}{' '}
+            <span className="text-gold-gradient">Console</span>
+          </h1>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3 relative z-10">
           <button
             type="button"
             onClick={() => {
               setActiveTab('events');
               setShowCreateForm(true);
             }}
-            className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#D6A63A] hover:bg-[#FFFFFF] text-[#0B1F5B] border-2 border-[#D6A63A] text-xs font-black transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full btn-gold-silk text-xs font-black transition-all cursor-pointer"
           >
             <Plus className="w-4 h-4" />
-            Load Venue &amp; Stalls
+            Post Event
           </button>
         </div>
       </div>
 
-      {/* KPI Metrics */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-        <div className="bg-[#D6A63A] text-[#0B1F5B] p-5 sm:p-6 rounded-3xl border-2 border-[#0B1F5B] shadow-ink space-y-1.5">
-          <div className="flex items-center justify-between text-[11px] font-mono font-bold uppercase">
-            <span>Hosted Events</span>
-            <Calendar className="w-4 h-4" />
-          </div>
-          <div className="text-2xl sm:text-3xl font-black">{initialEvents.length}</div>
-          <div className="text-xs font-bold opacity-85">Linked with Admin &amp; Vendors</div>
-        </div>
-
-        <div className="bg-[#FFFFFF] text-[#0B1F5B] p-5 sm:p-6 rounded-3xl border-2 border-[#0B1F5B] shadow-ink space-y-1.5">
-          <div className="flex items-center justify-between text-[11px] font-mono font-bold uppercase text-[#5C657E]">
-            <span>Total Stalls</span>
-            <Store className="w-4 h-4 text-[#0B1F5B]" />
-          </div>
-          <div className="text-2xl sm:text-3xl font-black">{totalStallsHosted}</div>
-          <div className="text-xs text-[#5C657E]">Configured across venues</div>
-        </div>
-
-        <div className="bg-[#FFFFFF] text-[#0B1F5B] p-5 sm:p-6 rounded-3xl border-2 border-[#0B1F5B] shadow-ink space-y-1.5">
-          <div className="flex items-center justify-between text-[11px] font-mono font-bold uppercase text-[#5C657E]">
-            <span>Pending Vendors</span>
-            <Users className="w-4 h-4 text-[#D6A63A]" />
-          </div>
-          <div className="text-2xl sm:text-3xl font-black">{pendingAppsCount}</div>
-          <div className="text-xs text-[#5C657E]">Awaiting pass approval</div>
-        </div>
-
-        <div className="bg-[#FFFFFF] text-[#0B1F5B] p-5 sm:p-6 rounded-3xl border-2 border-[#0B1F5B] shadow-ink space-y-1.5">
-          <div className="flex items-center justify-between text-[11px] font-mono font-bold uppercase text-[#5C657E]">
-            <span>Passes Issued</span>
-            <Ticket className="w-4 h-4 text-[#16A34A]" />
-          </div>
-          <div className="text-2xl sm:text-3xl font-black">{issuedPassesCount}</div>
-          <div className="text-xs text-[#16A34A] font-bold">Active vendor stall passes</div>
-        </div>
-      </div>
-
       {/* Navigation Tabs */}
-      <div className="flex flex-wrap gap-2 bg-[#EEF1F9] p-1.5 rounded-2xl border-2 border-[#0B1F5B] w-full sm:w-fit">
+      <div className="flex flex-wrap gap-2 silk-glass-soft p-1.5 rounded-full w-full sm:w-fit">
         {[
-          { id: 'events', label: `Events & Stalls (${initialEvents.length})` },
-          { id: 'applications', label: `Vendor Passes (${passes.length})` },
-          { id: 'profile', label: 'Organizer Profile & Location' },
+          { id: 'events', label: `Events Posted (${initialEvents.length})` },
+          { id: 'applications', label: `Passes (${passes.length})` },
+          { id: 'profile', label: 'My Profile' },
         ].map((tab) => (
           <button
             key={tab.id}
             type="button"
             onClick={() => setActiveTab(tab.id as 'profile' | 'events' | 'applications')}
-            className={`flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs font-extrabold transition-colors cursor-pointer ${
+            className={`flex-1 sm:flex-none px-5 py-2.5 rounded-full text-xs font-extrabold transition-all cursor-pointer ${
               activeTab === tab.id
-                ? 'bg-[#0B1F5B] text-[#D6A63A]'
-                : 'text-[#0B1F5B] hover:bg-[#FFFFFF]'
+                ? 'btn-gold-silk'
+                : 'text-[#C8D3EE] hover:text-[#FFFFFF] hover:bg-white/10'
             }`}
           >
             {tab.label}
@@ -325,8 +228,8 @@ export function OrganizerDashboardClient({
       </div>
 
       {eventMsg && (
-        <div className="p-4 rounded-2xl bg-[#EEF1F9] border-2 border-[#0B1F5B] text-xs font-bold text-[#0B1F5B] flex items-center gap-2">
-          <Sparkles className="w-4 h-4 text-[#D6A63A] shrink-0" />
+        <div className="p-4 rounded-2xl silk-glass-soft border-[#DDB24A]/45 text-xs font-bold text-[#F7E3A8] flex items-center gap-2">
+          <Sparkles className="w-4 h-4 text-[#DDB24A] shrink-0" />
           <span>{eventMsg}</span>
         </div>
       )}
@@ -335,137 +238,140 @@ export function OrganizerDashboardClient({
       {activeTab === 'profile' && (
         <form
           onSubmit={handleSaveProfile}
-          className="bg-[#FFFFFF] rounded-3xl border-2 border-[#0B1F5B] shadow-ink p-6 sm:p-8 space-y-5"
+          className="bg-gradient-to-br from-[#0B1F5B]/82 via-[#040919]/92 to-[#02040A]/96 backdrop-blur-2xl border border-[#DDB24A]/45 shadow-[0_24px_65px_rgba(0,0,0,0.92),0_0_32px_rgba(11,31,91,0.45)] rounded-[28px] p-6 sm:p-10 space-y-5"
         >
-          <div className="border-b-2 border-[#0B1F5B] pb-3 flex items-center justify-between">
+          <div className="border-b border-[#DDB24A]/25 pb-3 flex items-center justify-between">
             <div>
-              <h2 className="text-lg font-black text-[#0B1F5B]">
-                Organizer Profile &amp; Venue Location
+              <h2 className="text-lg sm:text-xl font-black text-[#FFFFFF]">
+                Organizer Profile &amp;{' '}
+                <span className="text-gold-gradient">Venue Location</span>
               </h2>
-              <p className="text-xs text-[#5C657E]">
-                Visible to Event.updates Admin and verified Vendors when you publish exhibitions.
+              <p className="text-xs text-[#B8C4E0]">
+                Shown on your published events.
               </p>
             </div>
-            <Building2 className="w-6 h-6 text-[#D6A63A]" />
+            <Building2 className="w-6 h-6 text-[#DDB24A]" />
           </div>
 
           {profileMsg && (
-            <div className="p-3.5 rounded-xl bg-[#EEF1F9] border border-[#0B1F5B] text-xs font-bold text-[#0B1F5B]">
+            <div className="p-3.5 rounded-xl silk-glass-soft text-xs font-bold text-[#F7E3A8]">
               {profileMsg}
             </div>
           )}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <label className="block space-y-1.5">
-              <span className="text-xs font-bold text-[#0B1F5B]">Organization / Brand Name *</span>
+              <span className="text-xs font-bold text-[#DDB24A]">Organization / Brand Name *</span>
               <input
                 type="text"
                 required
                 value={orgName}
                 onChange={(e) => setOrgName(e.target.value)}
-                className="w-full px-4 py-3 rounded-xl border-2 border-[#0B1F5B] text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#D6A63A]"
+                className="w-full px-4 py-3 rounded-xl bg-[#040A1E]/75 border border-[#DDB24A]/35 text-[#FFFFFF] placeholder-[#7D8BB2] text-sm font-medium focus:outline-none focus:border-[#DDB24A]"
               />
             </label>
 
             <label className="block space-y-1.5">
-              <span className="text-xs font-bold text-[#0B1F5B]">Contact Person *</span>
+              <span className="text-xs font-bold text-[#DDB24A]">Contact Person *</span>
               <input
                 type="text"
                 required
                 value={contactPerson}
                 onChange={(e) => setContactPerson(e.target.value)}
-                className="w-full px-4 py-3 rounded-xl border-2 border-[#0B1F5B] text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#D6A63A]"
+                className="w-full px-4 py-3 rounded-xl bg-[#040A1E]/75 border border-[#DDB24A]/35 text-[#FFFFFF] placeholder-[#7D8BB2] text-sm font-medium focus:outline-none focus:border-[#DDB24A]"
               />
             </label>
 
             <label className="block space-y-1.5">
-              <span className="text-xs font-bold text-[#0B1F5B]">Mobile Number *</span>
+              <span className="text-xs font-bold text-[#DDB24A]">Mobile Number *</span>
               <input
                 type="tel"
                 required
                 value={contactPhone}
                 onChange={(e) => setContactPhone(e.target.value)}
                 placeholder="+91 86108 73714"
-                className="w-full px-4 py-3 rounded-xl border-2 border-[#0B1F5B] text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#D6A63A]"
+                className="w-full px-4 py-3 rounded-xl bg-[#040A1E]/75 border border-[#DDB24A]/35 text-[#FFFFFF] placeholder-[#7D8BB2] text-sm font-medium focus:outline-none focus:border-[#DDB24A]"
               />
             </label>
 
             <label className="block space-y-1.5">
-              <span className="text-xs font-bold text-[#0B1F5B]">Primary Venue / Campus / Community *</span>
+              <span className="text-xs font-bold text-[#DDB24A]">Primary Venue / Campus / Community *</span>
               <input
                 type="text"
                 required
                 value={primaryLocation}
                 onChange={(e) => setPrimaryLocation(e.target.value)}
                 placeholder="e.g. Besant Nagar Beachfront / Anna University Campus"
-                className="w-full px-4 py-3 rounded-xl border-2 border-[#0B1F5B] text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#D6A63A]"
+                className="w-full px-4 py-3 rounded-xl bg-[#040A1E]/75 border border-[#DDB24A]/35 text-[#FFFFFF] placeholder-[#7D8BB2] text-sm font-medium focus:outline-none focus:border-[#DDB24A]"
               />
             </label>
           </div>
 
           <label className="block space-y-1.5">
-            <span className="text-xs font-bold text-[#0B1F5B]">Full Venue Street Address *</span>
+            <span className="text-xs font-bold text-[#DDB24A]">Full Venue Street Address *</span>
             <input
               type="text"
               required
               value={address}
               onChange={(e) => setAddress(e.target.value)}
               placeholder="Street, Landmark, Locality"
-              className="w-full px-4 py-3 rounded-xl border-2 border-[#0B1F5B] text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#D6A63A]"
+              className="w-full px-4 py-3 rounded-xl bg-[#040A1E]/75 border border-[#DDB24A]/35 text-[#FFFFFF] placeholder-[#7D8BB2] text-sm font-medium focus:outline-none focus:border-[#DDB24A]"
             />
           </label>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <label className="block space-y-1.5">
-              <span className="text-xs font-bold text-[#0B1F5B]">City *</span>
+              <span className="text-xs font-bold text-[#DDB24A]">City *</span>
               <input
                 type="text"
                 required
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
-                className="w-full px-4 py-3 rounded-xl border-2 border-[#0B1F5B] text-sm font-medium"
+                className="w-full px-4 py-3 rounded-xl bg-[#040A1E]/75 border border-[#DDB24A]/35 text-[#FFFFFF] text-sm font-medium focus:outline-none focus:border-[#DDB24A]"
               />
             </label>
             <label className="block space-y-1.5">
-              <span className="text-xs font-bold text-[#0B1F5B]">State *</span>
+              <span className="text-xs font-bold text-[#DDB24A]">State *</span>
               <input
                 type="text"
                 required
                 value={stateName}
                 onChange={(e) => setStateName(e.target.value)}
-                className="w-full px-4 py-3 rounded-xl border-2 border-[#0B1F5B] text-sm font-medium"
+                className="w-full px-4 py-3 rounded-xl bg-[#040A1E]/75 border border-[#DDB24A]/35 text-[#FFFFFF] text-sm font-medium focus:outline-none focus:border-[#DDB24A]"
               />
             </label>
             <label className="block space-y-1.5">
-              <span className="text-xs font-bold text-[#0B1F5B]">Pincode</span>
+              <span className="text-xs font-bold text-[#DDB24A]">Pincode</span>
               <input
                 type="text"
                 value={pincode}
                 onChange={(e) => setPincode(e.target.value)}
                 placeholder="600001"
-                className="w-full px-4 py-3 rounded-xl border-2 border-[#0B1F5B] text-sm font-medium"
+                className="w-full px-4 py-3 rounded-xl bg-[#040A1E]/75 border border-[#DDB24A]/35 text-[#FFFFFF] placeholder-[#7D8BB2] text-sm font-medium focus:outline-none focus:border-[#DDB24A]"
               />
             </label>
           </div>
 
           <label className="block space-y-1.5">
-            <span className="text-xs font-bold text-[#0B1F5B]">Organizer Bio &amp; Past Events</span>
-            <textarea
-              rows={3}
-              value={bio}
-              onChange={(e) => setBio(e.target.value)}
-              placeholder="Tell vendors about your crowd profile, past exhibitions, and stall amenities..."
-              className="w-full px-4 py-3 rounded-xl border-2 border-[#0B1F5B] text-sm font-medium"
+            <span className="text-xs font-bold text-[#DDB24A]">
+              Venue Google Maps Link (Auto-generated for passes if blank)
+            </span>
+            <input
+              type="url"
+              value={venueMapUrl}
+              onChange={(e) => setVenueMapUrl(e.target.value)}
+              placeholder="https://maps.google.com/..."
+              className="w-full px-4 py-3 rounded-xl bg-[#040A1E]/75 border border-[#DDB24A]/35 text-[#FFFFFF] placeholder-[#7D8BB2] text-sm font-medium focus:outline-none focus:border-[#DDB24A]"
             />
           </label>
 
           <button
             type="submit"
             disabled={savingProfile}
-            className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-[#0B1F5B] hover:bg-[#D6A63A] text-[#FFFFFF] hover:text-[#0B1F5B] border-2 border-[#0B1F5B] text-xs font-black transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full btn-gold-silk text-xs font-black transition-all cursor-pointer"
           >
             <Save className="w-4 h-4" />
-            {savingProfile ? 'Saving...' : 'Save Organizer Profile & Location'}
+            {savingProfile ? 'Saving...' : 'Save Profile'}
           </button>
         </form>
       )}
@@ -476,16 +382,17 @@ export function OrganizerDashboardClient({
           {showCreateForm && (
             <form
               onSubmit={handleCreateEvent}
-              className="bg-[#FFFFFF] rounded-3xl border-2 border-[#0B1F5B] shadow-ink p-6 sm:p-8 space-y-5"
+              className="bg-gradient-to-br from-[#0B1F5B]/82 via-[#040919]/92 to-[#02040A]/96 backdrop-blur-2xl border border-[#DDB24A]/45 shadow-[0_24px_65px_rgba(0,0,0,0.92),0_0_32px_rgba(11,31,91,0.45)] rounded-[28px] p-6 sm:p-10 space-y-5"
             >
-              <div className="flex items-center justify-between border-b-2 border-[#0B1F5B] pb-3">
-                <h2 className="text-lg font-black text-[#0B1F5B]">
-                  Load New Event Location &amp; Stall Inventory
+              <div className="flex items-center justify-between border-b border-[#DDB24A]/25 pb-3">
+                <h2 className="text-lg sm:text-xl font-black text-[#FFFFFF]">
+                  Post New{' '}
+                  <span className="text-gold-gradient">Event</span>
                 </h2>
                 <button
                   type="button"
                   onClick={() => setShowCreateForm(false)}
-                  className="text-xs font-bold text-[#5C657E] hover:text-[#0B1F5B]"
+                  className="text-xs font-bold text-[#B8C4E0] hover:text-[#FFFFFF] cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -493,26 +400,26 @@ export function OrganizerDashboardClient({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <label className="block space-y-1.5">
-                  <span className="text-xs font-bold text-[#0B1F5B]">Event Title *</span>
+                  <span className="text-xs font-bold text-[#DDB24A]">Event Title *</span>
                   <input
                     type="text"
                     required
                     value={evTitle}
                     onChange={(e) => setEvTitle(e.target.value)}
                     placeholder="e.g. Besant Nagar Summer Makers Pop-Up"
-                    className="w-full px-4 py-3 rounded-xl border-2 border-[#0B1F5B] text-sm font-medium"
+                    className="w-full px-4 py-3 rounded-xl bg-[#040A1E]/75 border border-[#DDB24A]/35 text-[#FFFFFF] placeholder-[#7D8BB2] text-sm font-medium focus:outline-none focus:border-[#DDB24A]"
                   />
                 </label>
 
                 <label className="block space-y-1.5">
-                  <span className="text-xs font-bold text-[#0B1F5B]">Event Format / Category *</span>
+                  <span className="text-xs font-bold text-[#DDB24A]">Event Format / Category *</span>
                   <select
                     value={evCategory}
                     onChange={(e) => setEvCategory(e.target.value)}
-                    className="w-full px-4 py-3 rounded-xl border-2 border-[#0B1F5B] text-sm font-medium bg-[#FFFFFF]"
+                    className="w-full px-4 py-3 rounded-xl bg-[#040A1E]/90 border border-[#DDB24A]/35 text-[#FFFFFF] text-sm font-medium focus:outline-none focus:border-[#DDB24A]"
                   >
                     {EVENT_CATEGORIES.map((c) => (
-                      <option key={c} value={c}>
+                      <option key={c} value={c} className="bg-[#07143D] text-[#FFFFFF]">
                         {c}
                       </option>
                     ))}
@@ -520,193 +427,173 @@ export function OrganizerDashboardClient({
                 </label>
 
                 <label className="block space-y-1.5">
-                  <span className="text-xs font-bold text-[#0B1F5B]">Venue Name *</span>
+                  <span className="text-xs font-bold text-[#DDB24A]">Venue Name *</span>
                   <input
                     type="text"
                     required
                     value={evVenueName}
                     onChange={(e) => setEvVenueName(e.target.value)}
                     placeholder="e.g. Elliot's Promenade Grounds"
-                    className="w-full px-4 py-3 rounded-xl border-2 border-[#0B1F5B] text-sm font-medium"
+                    className="w-full px-4 py-3 rounded-xl bg-[#040A1E]/75 border border-[#DDB24A]/35 text-[#FFFFFF] placeholder-[#7D8BB2] text-sm font-medium focus:outline-none focus:border-[#DDB24A]"
                   />
                 </label>
 
                 <label className="block space-y-1.5">
-                  <span className="text-xs font-bold text-[#0B1F5B]">Full Venue Address *</span>
+                  <span className="text-xs font-bold text-[#DDB24A]">Full Venue Address *</span>
                   <input
                     type="text"
                     required
                     value={evAddress}
                     onChange={(e) => setEvAddress(e.target.value)}
                     placeholder="Street, Landmark, Area"
-                    className="w-full px-4 py-3 rounded-xl border-2 border-[#0B1F5B] text-sm font-medium"
+                    className="w-full px-4 py-3 rounded-xl bg-[#040A1E]/75 border border-[#DDB24A]/35 text-[#FFFFFF] placeholder-[#7D8BB2] text-sm font-medium focus:outline-none focus:border-[#DDB24A]"
                   />
                 </label>
 
                 <label className="block space-y-1.5">
-                  <span className="text-xs font-bold text-[#0B1F5B]">City *</span>
+                  <span className="text-xs font-bold text-[#DDB24A]">City *</span>
                   <input
                     type="text"
                     required
                     value={evCity}
                     onChange={(e) => setEvCity(e.target.value)}
-                    className="w-full px-4 py-3 rounded-xl border-2 border-[#0B1F5B] text-sm font-medium"
+                    className="w-full px-4 py-3 rounded-xl bg-[#040A1E]/75 border border-[#DDB24A]/35 text-[#FFFFFF] text-sm font-medium focus:outline-none focus:border-[#DDB24A]"
                   />
                 </label>
 
                 <label className="block space-y-1.5">
-                  <span className="text-xs font-bold text-[#0B1F5B]">Total Number of Stalls *</span>
+                  <span className="text-xs font-bold text-[#DDB24A]">Total Number of Stalls *</span>
                   <input
                     type="number"
                     min="1"
                     required
                     value={evTotalStalls}
                     onChange={(e) => setEvTotalStalls(e.target.value)}
-                    className="w-full px-4 py-3 rounded-xl border-2 border-[#0B1F5B] text-sm font-bold"
+                    className="w-full px-4 py-3 rounded-xl bg-[#040A1E]/75 border border-[#DDB24A]/35 text-[#FFFFFF] text-sm font-bold focus:outline-none focus:border-[#DDB24A]"
                   />
                 </label>
 
                 <label className="block space-y-1.5">
-                  <span className="text-xs font-bold text-[#0B1F5B]">Starts At *</span>
+                  <span className="text-xs font-bold text-[#DDB24A]">Starts At *</span>
                   <input
                     type="datetime-local"
                     required
                     value={evStartsAt}
                     onChange={(e) => setEvStartsAt(e.target.value)}
-                    className="w-full px-4 py-3 rounded-xl border-2 border-[#0B1F5B] text-sm font-medium"
+                    className="w-full px-4 py-3 rounded-xl bg-[#040A1E]/75 border border-[#DDB24A]/35 text-[#FFFFFF] text-sm font-medium focus:outline-none focus:border-[#DDB24A] [color-scheme:dark]"
                   />
                 </label>
 
                 <label className="block space-y-1.5">
-                  <span className="text-xs font-bold text-[#0B1F5B]">Ends At *</span>
+                  <span className="text-xs font-bold text-[#DDB24A]">Ends At *</span>
                   <input
                     type="datetime-local"
                     required
                     value={evEndsAt}
                     onChange={(e) => setEvEndsAt(e.target.value)}
-                    className="w-full px-4 py-3 rounded-xl border-2 border-[#0B1F5B] text-sm font-medium"
+                    className="w-full px-4 py-3 rounded-xl bg-[#040A1E]/75 border border-[#DDB24A]/35 text-[#FFFFFF] text-sm font-medium focus:outline-none focus:border-[#DDB24A] [color-scheme:dark]"
                   />
                 </label>
+
+                <label className="sm:col-span-2 block space-y-1.5">
+                  <span className="text-xs font-bold text-[#DDB24A]">
+                    Venue Google Maps Link (Auto-generated for passes if blank)
+                  </span>
+                  <input
+                    type="url"
+                    value={evMapUrl}
+                    onChange={(e) => setEvMapUrl(e.target.value)}
+                    placeholder="https://maps.google.com/..."
+                    className="w-full px-4 py-3 rounded-xl bg-[#040A1E]/75 border border-[#DDB24A]/35 text-[#FFFFFF] placeholder-[#7D8BB2] text-sm font-medium focus:outline-none focus:border-[#DDB24A]"
+                  />
+                </label>
+
+                <div className="sm:col-span-2 p-4 rounded-xl bg-[#040A1E]/60 border border-[#DDB24A]/30 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-[#DDB24A] flex items-center gap-1.5">
+                      <ImageIcon className="w-4 h-4" /> Event Poster Image (Optional)
+                    </span>
+                    {evPosterUrl && (
+                      <button
+                        type="button"
+                        onClick={() => setEvPosterUrl('')}
+                        className="text-[11px] font-bold text-red-300 hover:underline cursor-pointer"
+                      >
+                        Remove
+                      </button>
+                    )}
+                  </div>
+                  {evPosterUrl && (
+                    <img
+                      src={evPosterUrl}
+                      alt="Event poster preview"
+                      className="w-full h-44 object-cover rounded-xl border border-[#DDB24A]/35"
+                    />
+                  )}
+                  <label className="inline-flex items-center gap-2 px-4 py-2 rounded-full btn-gold-silk text-xs font-black cursor-pointer">
+                    <Upload className="w-3.5 h-3.5" />
+                    <span>{uploadingPoster ? 'Uploading...' : evPosterUrl ? 'Change Poster' : 'Upload Poster'}</span>
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      className="hidden"
+                      onChange={(e) => handlePosterUpload(e.target.files?.[0])}
+                    />
+                  </label>
+                </div>
               </div>
 
               <label className="block space-y-1.5">
-                <span className="text-xs font-bold text-[#0B1F5B]">Event Description &amp; Crowd Details *</span>
+                <span className="text-xs font-bold text-[#DDB24A]">Event Description &amp; Crowd Details *</span>
                 <textarea
                   rows={2}
                   required
                   value={evDescription}
                   onChange={(e) => setEvDescription(e.target.value)}
                   placeholder="Describe expected crowd, venue amenities, parking, and electricity support..."
-                  className="w-full px-4 py-3 rounded-xl border-2 border-[#0B1F5B] text-sm font-medium"
+                  className="w-full px-4 py-3 rounded-xl bg-[#040A1E]/75 border border-[#DDB24A]/35 text-[#FFFFFF] placeholder-[#7D8BB2] text-sm font-medium focus:outline-none focus:border-[#DDB24A]"
                 />
               </label>
 
-              {/* Stall Tiers Builder */}
-              <div className="space-y-3 pt-2">
-                <div className="flex items-center justify-between">
-                  <h3 className="text-sm font-black text-[#0B1F5B]">
-                    Stall Categories &amp; Pricing
-                  </h3>
-                  <button
-                    type="button"
-                    onClick={addStallTier}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#D6A63A] text-[#0B1F5B] border border-[#0B1F5B] text-xs font-black cursor-pointer"
-                  >
-                    <Plus className="w-3.5 h-3.5" /> Add Stall Tier
-                  </button>
-                </div>
-
-                <div className="space-y-3">
-                  {stalls.map((st, idx) => (
-                    <div
-                      key={idx}
-                      className="p-4 rounded-2xl bg-[#EEF1F9] border-2 border-[#0B1F5B] grid grid-cols-1 sm:grid-cols-12 gap-3 items-end"
-                    >
-                      <label className="sm:col-span-4 block space-y-1">
-                        <span className="text-[11px] font-bold text-[#0B1F5B]">Stall Type *</span>
-                        <input
-                          type="text"
-                          required
-                          value={st.name}
-                          onChange={(e) => updateStallTier(idx, 'name', e.target.value)}
-                          placeholder="e.g. Standard 6x6 Stall"
-                          className="w-full px-3 py-2 rounded-lg border border-[#0B1F5B] bg-[#FFFFFF] text-xs font-semibold"
-                        />
-                      </label>
-                      <label className="sm:col-span-3 block space-y-1">
-                        <span className="text-[11px] font-bold text-[#0B1F5B]">How Many Stalls *</span>
-                        <input
-                          type="number"
-                          min="1"
-                          required
-                          value={st.total_capacity}
-                          onChange={(e) => updateStallTier(idx, 'total_capacity', e.target.value)}
-                          className="w-full px-3 py-2 rounded-lg border border-[#0B1F5B] bg-[#FFFFFF] text-xs font-bold"
-                        />
-                      </label>
-                      <label className="sm:col-span-3 block space-y-1">
-                        <span className="text-[11px] font-bold text-[#0B1F5B]">Price (INR) *</span>
-                        <input
-                          type="number"
-                          min="0"
-                          required
-                          value={st.price_rupees}
-                          onChange={(e) => updateStallTier(idx, 'price_rupees', e.target.value)}
-                          className="w-full px-3 py-2 rounded-lg border border-[#0B1F5B] bg-[#FFFFFF] text-xs font-bold"
-                        />
-                      </label>
-                      <div className="sm:col-span-2 flex justify-end">
-                        {stalls.length > 1 && (
-                          <button
-                            type="button"
-                            onClick={() => removeStallTier(idx)}
-                            className="p-2 rounded-lg bg-[#FFFFFF] border border-[#0B1F5B] text-[#B91C1C] hover:bg-[#FEE2E2]"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
               <button
                 type="submit"
-                disabled={creatingEvent}
-                className="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-[#0B1F5B] hover:bg-[#D6A63A] text-[#FFFFFF] hover:text-[#0B1F5B] border-2 border-[#0B1F5B] text-xs font-black transition-colors cursor-pointer"
+                disabled={creatingEvent || uploadingPoster}
+                className="w-full sm:w-auto px-6 py-3.5 rounded-full btn-gold-silk text-xs font-black transition-all cursor-pointer disabled:opacity-50"
               >
-                {creatingEvent ? 'Submitting to Admin...' : 'Submit Event & Stalls for Admin Approval'}
+                {creatingEvent ? 'Submitting to Admin...' : 'Submit Event for Admin Approval'}
               </button>
             </form>
           )}
 
           {/* Organizer Events List */}
-          <div className="bg-[#FFFFFF] rounded-3xl border-2 border-[#0B1F5B] shadow-ink p-6 sm:p-8 space-y-5">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b-2 border-[#0B1F5B] pb-3">
+          <div className="bg-gradient-to-br from-[#0B1F5B]/82 via-[#040919]/92 to-[#02040A]/96 backdrop-blur-2xl border border-[#DDB24A]/45 shadow-[0_24px_65px_rgba(0,0,0,0.92),0_0_32px_rgba(11,31,91,0.45)] rounded-[28px] p-6 sm:p-8 space-y-5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#DDB24A]/25 pb-3">
               <div>
-                <h2 className="text-lg font-black text-[#0B1F5B]">Your Venues &amp; Stall Inventory</h2>
-                <p className="text-xs text-[#5C657E]">
-                  Once Admin approves your event, Vendors can immediately book stalls and receive passes.
+                <h2 className="text-lg sm:text-xl font-black text-[#FFFFFF]">
+                  Events{' '}
+                  <span className="text-gold-gradient">Posted</span>
+                </h2>
+                <p className="text-xs text-[#B8C4E0]">
+                  Approved events go live on the public events page.
                 </p>
               </div>
               {!showCreateForm && (
                 <button
                   type="button"
                   onClick={() => setShowCreateForm(true)}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#D6A63A] text-[#0B1F5B] border-2 border-[#0B1F5B] text-xs font-black cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full btn-gold-silk text-xs font-black cursor-pointer"
                 >
-                  <Plus className="w-3.5 h-3.5" /> Add Event
+                  <Plus className="w-3.5 h-3.5" /> Post Event
                 </button>
               )}
             </div>
 
             {initialEvents.length === 0 ? (
-              <div className="p-8 rounded-2xl bg-[#EEF1F9] border-2 border-dashed border-[#0B1F5B] text-center space-y-3">
-                <Store className="w-10 h-10 text-[#0B1F5B] mx-auto" />
-                <h3 className="text-base font-black text-[#0B1F5B]">No events loaded yet</h3>
-                <p className="text-xs text-[#5C657E]">
-                  Click &ldquo;Load Venue &amp; Stalls&rdquo; above to add your location, dates, and stall count.
+              <div className="p-8 rounded-2xl silk-glass-soft border-dashed border-[#DDB24A]/40 text-center space-y-3">
+                <Store className="w-10 h-10 text-[#DDB24A] mx-auto" />
+                <h3 className="text-base font-black text-[#FFFFFF]">No events posted yet</h3>
+                <p className="text-xs text-[#B8C4E0]">
+                  Click &ldquo;Post Event&rdquo; above to submit your event location and dates.
                 </p>
               </div>
             ) : (
@@ -714,29 +601,40 @@ export function OrganizerDashboardClient({
                 {initialEvents.map((ev) => (
                   <div
                     key={ev.id}
-                    className="p-5 rounded-2xl bg-[#EEF1F9] border-2 border-[#0B1F5B] space-y-3"
+                    className="p-5 rounded-2xl silk-glass-soft space-y-3.5"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div>
-                        <span className="text-[10px] font-mono font-black uppercase px-2.5 py-0.5 rounded-full bg-[#0B1F5B] text-[#D6A63A]">
+                        <span className="text-[10px] font-mono font-black uppercase px-2.5 py-0.5 rounded-full bg-[#DDB24A]/20 text-[#F7E3A8] border border-[#DDB24A]/40">
                           {ev.event_category}
                         </span>
-                        <h3 className="text-base font-black text-[#0B1F5B] mt-2">{ev.title}</h3>
-                        <p className="text-xs text-[#5C657E] flex items-center gap-1 mt-0.5">
-                          <MapPin className="w-3.5 h-3.5 text-[#D6A63A] shrink-0" />
+                        <h3 className="text-base font-black text-[#FFFFFF] mt-2">{ev.title}</h3>
+                        <p className="text-xs text-[#C8D3EE] flex items-center gap-1 mt-0.5">
+                          <MapPin className="w-3.5 h-3.5 text-[#DDB24A] shrink-0" />
                           <span>
                             {ev.venue_name}, {ev.city}
                           </span>
                         </p>
+                        {ev.venue_map_url && (
+                          <a
+                            href={ev.venue_map_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 text-[11px] font-bold text-[#DDB24A] hover:text-[#F7E3A8] mt-1"
+                          >
+                            <ExternalLink className="w-3 h-3" />
+                            <span>Venue Map</span>
+                          </a>
+                        )}
                       </div>
 
                       <span
-                        className={`px-2.5 py-1 rounded-lg text-[10px] font-mono font-black uppercase border ${
+                        className={`px-2.5 py-1 rounded-full text-[10px] font-mono font-black uppercase border ${
                           ev.review_status === 'approved'
-                            ? 'bg-[#DCFCE7] text-[#166534] border-[#166534]'
+                            ? 'bg-emerald-500/20 text-emerald-200 border-emerald-400/40'
                             : ev.review_status === 'rejected'
-                            ? 'bg-[#FEE2E2] text-[#991B1B] border-[#991B1B]'
-                            : 'bg-[#FEF3C7] text-[#92400E] border-[#92400E]'
+                            ? 'bg-red-500/20 text-red-200 border-red-400/40'
+                            : 'bg-[#DDB24A]/20 text-[#F7E3A8] border-[#DDB24A]/40'
                         }`}
                       >
                         {ev.review_status === 'approved'
@@ -747,33 +645,20 @@ export function OrganizerDashboardClient({
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-3 gap-2 p-3 rounded-xl bg-[#FFFFFF] border border-[#0B1F5B] text-xs">
+                    <div className="grid grid-cols-3 gap-2 p-3 rounded-xl bg-[#040A1E]/65 border border-[#DDB24A]/25 text-xs">
                       <div>
-                        <span className="text-[10px] text-[#5C657E] block">Date</span>
-                        <strong className="text-[#0B1F5B]">{formatDateOnly(ev.starts_at)}</strong>
+                        <span className="text-[10px] text-[#B8C4E0] block">Date</span>
+                        <strong className="text-[#FFFFFF]">{formatDateOnly(ev.starts_at)}</strong>
                       </div>
                       <div>
-                        <span className="text-[10px] text-[#5C657E] block">Total Stalls</span>
-                        <strong className="text-[#0B1F5B]">{ev.total_stalls}</strong>
+                        <span className="text-[10px] text-[#B8C4E0] block">Total Stalls</span>
+                        <strong className="text-[#FFFFFF]">{ev.total_stalls}</strong>
                       </div>
                       <div>
-                        <span className="text-[10px] text-[#5C657E] block">Passes Issued</span>
-                        <strong className="text-[#166534]">{ev.booked_stalls || 0}</strong>
+                        <span className="text-[10px] text-[#B8C4E0] block">Passes Issued</span>
+                        <strong className="text-[#4ADE80]">{ev.booked_stalls || 0}</strong>
                       </div>
                     </div>
-
-                    {ev.stall_types && ev.stall_types.length > 0 && (
-                      <div className="flex flex-wrap gap-2">
-                        {ev.stall_types.map((st) => (
-                          <span
-                            key={st.id}
-                            className="px-2.5 py-1 rounded-lg bg-[#FFFFFF] border border-[#0B1F5B] text-[11px] font-bold text-[#0B1F5B]"
-                          >
-                            {st.name} · {st.total_capacity} stalls · {formatPaiseToINR(st.price_paise)}
-                          </span>
-                        ))}
-                      </div>
-                    )}
                   </div>
                 ))}
               </div>
@@ -782,102 +667,86 @@ export function OrganizerDashboardClient({
         </div>
       )}
 
-      {/* TAB 3: INTERCONNECTED VENDOR APPLICATIONS & STALL PASSES */}
+      {/* TAB 3: EVENT PASSES */}
       {activeTab === 'applications' && (
-        <div className="bg-[#FFFFFF] rounded-3xl border-2 border-[#0B1F5B] shadow-ink p-6 sm:p-8 space-y-5">
-          <div className="border-b-2 border-[#0B1F5B] pb-3">
-            <h2 className="text-lg font-black text-[#0B1F5B]">
-              Vendor Applications &amp; Stall Pass Issuance
+        <div className="bg-gradient-to-br from-[#0B1F5B]/82 via-[#040919]/92 to-[#02040A]/96 backdrop-blur-2xl border border-[#DDB24A]/45 shadow-[0_24px_65px_rgba(0,0,0,0.92),0_0_32px_rgba(11,31,91,0.45)] rounded-[28px] p-6 sm:p-8 space-y-5">
+          <div className="border-b border-[#DDB24A]/25 pb-3">
+            <h2 className="text-lg sm:text-xl font-black text-[#FFFFFF]">
+              Event{' '}
+              <span className="text-gold-gradient">Passes</span>
             </h2>
-            <p className="text-xs text-[#5C657E]">
-              Approve verified vendors to instantly generate their Digital Stall Pass in the Vendor Dashboard.
+            <p className="text-xs text-[#B8C4E0]">
+              Passes issued for your posted events.
             </p>
           </div>
 
           {passes.length === 0 ? (
-            <div className="p-8 rounded-2xl bg-[#EEF1F9] border-2 border-dashed border-[#0B1F5B] text-center space-y-2">
-              <Ticket className="w-9 h-9 text-[#0B1F5B] mx-auto" />
-              <p className="text-sm font-bold text-[#0B1F5B]">No vendor stall applications yet.</p>
-              <p className="text-xs text-[#5C657E]">
-                When vendors apply for stalls on your published events, they will appear here with their Admin KYC badge.
+            <div className="p-8 rounded-2xl silk-glass-soft border-dashed border-[#DDB24A]/40 text-center space-y-2">
+              <Ticket className="w-9 h-9 text-[#DDB24A] mx-auto" />
+              <p className="text-sm font-bold text-[#FFFFFF]">No passes issued yet.</p>
+              <p className="text-xs text-[#B8C4E0]">
+                Issued passes for your events will appear here automatically.
               </p>
             </div>
           ) : (
-            <div className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {passes.map((p) => (
                 <div
                   key={p.id}
-                  className="p-5 rounded-2xl bg-[#EEF1F9] border-2 border-[#0B1F5B] flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+                  className="p-5 rounded-2xl silk-glass-soft space-y-3"
                 >
-                  <div className="space-y-1.5">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="px-2.5 py-0.5 rounded-full bg-[#0B1F5B] text-[#D6A63A] font-mono text-[10px] font-black">
-                        {p.pass_code}
-                      </span>
-                      <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold inline-flex items-center gap-1 ${
-                          p.vendor_kyc_status === 'verified'
-                            ? 'bg-[#DCFCE7] text-[#166534]'
-                            : 'bg-[#FEF3C7] text-[#92400E]'
-                        }`}
-                      >
-                        <ShieldCheck className="w-3 h-3" />
-                        KYC: {p.vendor_kyc_status || 'pending'}
-                      </span>
-                      <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase ${
-                          p.pass_status === 'issued'
-                            ? 'bg-[#DCFCE7] text-[#166534]'
-                            : p.application_status === 'rejected'
-                            ? 'bg-[#FEE2E2] text-[#991B1B]'
-                            : 'bg-[#FFFFFF] text-[#0B1F5B] border border-[#0B1F5B]'
-                        }`}
-                      >
-                        {p.pass_status === 'issued'
-                          ? `Pass Issued (${p.stall_number})`
-                          : p.application_status}
-                      </span>
-                    </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="px-3 py-0.5 rounded-full btn-gold-silk font-mono text-[10px] font-black">
+                      {p.pass_code}
+                    </span>
+                    <span
+                      className={`px-2.5 py-0.5 rounded-full text-[10px] font-mono font-black uppercase border ${
+                        p.pass_status === 'issued'
+                          ? 'bg-emerald-500/20 text-emerald-200 border-emerald-400/40'
+                          : 'bg-[#DDB24A]/20 text-[#F7E3A8] border-[#DDB24A]/40'
+                      }`}
+                    >
+                      {p.pass_status === 'issued' ? 'Issued' : 'Pending'}
+                    </span>
+                  </div>
 
-                    <h3 className="text-base font-black text-[#0B1F5B]">
-                      {p.business_name} ({p.vendor_name})
+                  <div>
+                    <h3 className="text-base font-black text-[#FFFFFF]">
+                      {p.event_title}
                     </h3>
-                    <p className="text-xs text-[#5C657E]">
-                      Event: <strong className="text-[#0B1F5B]">{p.event_title}</strong> ·{' '}
-                      {p.stall_type_name} × {p.quantity} · {formatPaiseToINR(p.amount_paise)}
-                    </p>
-                    <p className="text-[11px] font-mono text-[#5C657E]">
-                      {p.vendor_email} {p.vendor_phone ? `· ${p.vendor_phone}` : ''}{' '}
-                      {p.vendor_shop_location ? `· Shop: ${p.vendor_shop_location}` : ''}
+                    <p className="text-xs text-[#C8D3EE] flex items-center gap-1 mt-0.5">
+                      <MapPin className="w-3.5 h-3.5 text-[#DDB24A] shrink-0" />
+                      <span>
+                        {p.venue_name}, {p.city}
+                      </span>
                     </p>
                   </div>
 
-                  {p.application_status === 'pending' ? (
-                    <div className="flex flex-wrap gap-2 shrink-0">
-                      <button
-                        type="button"
-                        disabled={decidingId === p.id}
-                        onClick={() => handlePassDecision(p.id, 'approved')}
-                        className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#0B1F5B] hover:bg-[#D6A63A] text-[#FFFFFF] hover:text-[#0B1F5B] border-2 border-[#0B1F5B] text-xs font-black transition-colors cursor-pointer"
-                      >
-                        <CheckCircle2 className="w-4 h-4" />
-                        Approve &amp; Issue Pass
-                      </button>
-                      <button
-                        type="button"
-                        disabled={decidingId === p.id}
-                        onClick={() => handlePassDecision(p.id, 'rejected')}
-                        className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#FFFFFF] hover:bg-[#FEE2E2] text-[#991B1B] border-2 border-[#991B1B] text-xs font-black transition-colors cursor-pointer"
-                      >
-                        <XCircle className="w-4 h-4" />
-                        Reject
-                      </button>
+                  <div className="p-3 rounded-xl bg-[#040A1E]/70 border border-[#DDB24A]/25 text-xs space-y-1">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[#B8C4E0]">Pass / Stall No.</span>
+                      <strong className="text-[#DDB24A]">
+                        {p.stall_number || p.pass_code}
+                      </strong>
                     </div>
-                  ) : (
-                    <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0B1F5B]">
-                      <Clock className="w-4 h-4 text-[#D6A63A]" />
-                      <span>{p.pass_status === 'issued' ? 'Digital Pass Active' : 'Closed'}</span>
+                    <div className="flex items-center justify-between">
+                      <span className="text-[#B8C4E0]">Event Date</span>
+                      <strong className="text-[#FFFFFF]">
+                        {formatDateOnly(p.starts_at)}
+                      </strong>
                     </div>
+                  </div>
+
+                  {p.venue_map_url && (
+                    <a
+                      href={p.venue_map_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-[11px] font-bold text-[#DDB24A] hover:text-[#F7E3A8]"
+                    >
+                      <ExternalLink className="w-3 h-3" />
+                      <span>Open Venue Map</span>
+                    </a>
                   )}
                 </div>
               ))}
@@ -888,3 +757,4 @@ export function OrganizerDashboardClient({
     </div>
   );
 }
+

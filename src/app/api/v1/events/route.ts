@@ -83,8 +83,10 @@ export async function POST(request: Request) {
 
     const result = await DataService.createOrganizerEvent({
       organizer_account_id: orgAccount?.id || null,
-      organizer_name: String(body.organizer_name || orgAccount?.organization_name || session.name),
-      organizer_email: session.email,
+      organizer_name: String(
+        body.organizer_name || orgAccount?.organization_name || (session.role === 'admin' ? 'Event.updates Official' : session.name)
+      ),
+      organizer_email: body.organizer_email ? String(body.organizer_email).trim() : session.email,
       title,
       description: String(body.description || 'Curated Chennai pop-up & exhibition.').trim(),
       event_category: String(body.event_category || 'Weekend Flea Market').trim(),
@@ -93,6 +95,9 @@ export async function POST(request: Request) {
       city,
       state,
       pincode,
+      venue_map_url: body.venue_map_url ? String(body.venue_map_url).trim() : orgAccount?.venue_map_url || null,
+      poster_url: body.poster_url ? String(body.poster_url).trim() : null,
+      autoApprove: session.role === 'admin',
       starts_at: startsAt,
       ends_at: endsAt,
       expected_footfall: Number(body.expected_footfall || 2500),

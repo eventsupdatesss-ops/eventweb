@@ -102,10 +102,7 @@ export function VendorOnboardingWizard({
   const [stateName, setStateName] = useState(initialRegistration?.state || '');
   const [pincode, setPincode] = useState(initialRegistration?.pincode || '');
 
-  // Aadhaar KYC Details
-  const [aadharNumber, setAadharNumber] = useState(
-    initialRegistration?.aadhar_number || ''
-  );
+  // Aadhaar Upload
   const [aadharCardUrl, setAadharCardUrl] = useState(
     initialRegistration?.aadhar_card_url || ''
   );
@@ -133,11 +130,6 @@ export function VendorOnboardingWizard({
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  function formatAadharInput(val: string) {
-    const digits = val.replace(/\D/g, '').slice(0, 12);
-    return digits.replace(/(\d{4})(?=\d)/g, '$1 ');
-  }
 
   async function handleAadharUpload(file: File | undefined) {
     if (!file) return;
@@ -233,7 +225,6 @@ export function VendorOnboardingWizard({
           city,
           state: stateName,
           pincode,
-          aadhar_number: aadharNumber.replace(/\D/g, ''),
           aadhar_card_path: aadharCardPath,
           aadhar_card_url: aadharCardUrl,
           products: productImages.map((img, idx) => ({
@@ -267,11 +258,10 @@ export function VendorOnboardingWizard({
     }
   }
 
-  const aadharDigitsCount = aadharNumber.replace(/\D/g, '').length;
   const completedSteps = [
     Boolean(vendorName && email && businessName && contactPhone),
     Boolean(shopLocation && city && stateName && pincode),
-    Boolean(aadharDigitsCount === 12 && aadharCardUrl),
+    Boolean(aadharCardUrl),
     Boolean(productImages.length > 0),
   ];
   const progressPercent = Math.round(
@@ -281,19 +271,22 @@ export function VendorOnboardingWizard({
   if (savedResult) {
     return (
       <div className="py-8">
-        <div className="max-w-2xl mx-auto bg-[#D6A63A] rounded-3xl border-2 border-[#0B1F5B] shadow-ink-lg p-8 sm:p-10 text-center space-y-6">
-          <div className="w-14 h-14 rounded-2xl bg-[#0B1F5B] text-[#D6A63A] flex items-center justify-center mx-auto">
-            <CheckCircle2 className="w-8 h-8" />
+        <div className="max-w-2xl mx-auto silk-glass-card rounded-3xl p-8 sm:p-10 text-center space-y-6">
+          <div className="w-14 h-14 rounded-2xl btn-gold-silk flex items-center justify-center mx-auto">
+            <CheckCircle2 className="w-8 h-8 text-[#07143D]" />
           </div>
 
           <div className="space-y-2">
-            <span className="inline-block px-3 py-1 rounded-full bg-[#0B1F5B] text-[#D6A63A] text-[10px] font-mono font-bold uppercase tracking-wider">
-              Submission Received
+            <span className="inline-block px-3.5 py-1 rounded-full btn-gold-silk text-[10px] font-mono font-bold uppercase tracking-wider">
+              ✦ Submission Received
             </span>
-            <h2 className="text-2xl sm:text-3xl font-black text-[#0B1F5B]">
-              Our Team Will Reach You Soon!
+            <h2 className="text-2xl sm:text-3xl font-black text-[#FFFFFF]">
+              Our Team Will{' '}
+              <span className="text-gold-gradient">
+                Reach You Soon!
+              </span>
             </h2>
-            <p className="text-xs sm:text-sm text-[#0B1F5B]/85 font-medium leading-relaxed max-w-lg mx-auto">
+            <p className="text-xs sm:text-sm text-[#C8D3EE] font-medium leading-relaxed max-w-lg mx-auto">
               Thank you for registering with Event.updates. Meanwhile, join our WhatsApp group for live Chennai event updates or DM us on Instagram.
             </p>
           </div>
@@ -303,7 +296,7 @@ export function VendorOnboardingWizard({
               href="https://chat.whatsapp.com/GMRmjW49D3IAJ8a50aqV8u"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#25D366] hover:bg-[#0B1F5B] text-[#FFFFFF] border-2 border-[#0B1F5B] text-xs font-extrabold transition-colors shadow-ink-sm"
+              className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-[#25D366] hover:bg-[#1EB856] text-[#FFFFFF] text-xs font-extrabold transition-colors shadow-lg"
             >
               <span>Join WhatsApp Group</span>
               <ArrowRight className="w-4 h-4" />
@@ -313,7 +306,7 @@ export function VendorOnboardingWizard({
               href="https://www.instagram.com/event.updates_"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#FFFFFF] hover:bg-[#0B1F5B] text-[#0B1F5B] hover:text-[#FFFFFF] border-2 border-[#0B1F5B] text-xs font-extrabold transition-colors shadow-ink-sm"
+              className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-white/10 hover:bg-white/20 text-[#FFFFFF] border border-[#DDB24A]/45 text-xs font-extrabold transition-colors"
             >
               <span>DM Us on Instagram</span>
               <ArrowRight className="w-4 h-4" />
@@ -321,7 +314,7 @@ export function VendorOnboardingWizard({
 
             <a
               href="tel:+918610873714"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#FFFFFF] hover:bg-[#EEF1F9] text-[#0B1F5B] border-2 border-[#0B1F5B] text-xs font-extrabold transition-colors"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full silk-glass-soft hover:border-[#DDB24A] text-[#F7E3A8] text-xs font-extrabold transition-colors"
             >
               <Phone className="w-3.5 h-3.5" />
               <span>Call +91 86108 73714</span>
@@ -329,7 +322,7 @@ export function VendorOnboardingWizard({
 
             <a
               href="tel:+919345877019"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#FFFFFF] hover:bg-[#EEF1F9] text-[#0B1F5B] border-2 border-[#0B1F5B] text-xs font-extrabold transition-colors"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full silk-glass-soft hover:border-[#DDB24A] text-[#F7E3A8] text-xs font-extrabold transition-colors"
             >
               <Phone className="w-3.5 h-3.5" />
               <span>Call +91 93458 77019</span>
@@ -337,7 +330,7 @@ export function VendorOnboardingWizard({
 
             <Link
               href="/vendor"
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#0B1F5B] text-[#D6A63A] border-2 border-[#0B1F5B] text-xs font-extrabold hover:bg-[#FFFFFF] hover:text-[#0B1F5B] transition-colors"
+              className="inline-flex items-center gap-2 px-5 py-3 rounded-full btn-gold-silk text-xs font-extrabold transition-all"
             >
               Go to Vendor Dashboard
               <ArrowRight className="w-4 h-4" />
@@ -349,105 +342,46 @@ export function VendorOnboardingWizard({
   }
 
   return (
-    <div className="space-y-8">
-      {/* Live Completion Progress Strip */}
-      <div className="bg-[#FFFFFF] rounded-3xl border-2 border-[#0B1F5B] shadow-ink p-6 space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <span className="text-[11px] font-mono font-bold uppercase tracking-widest text-[#5C657E]">
-              Event.updates Vendor Registration
-            </span>
-            <h2 className="text-lg font-black text-[#0B1F5B] mt-0.5">
-              Vendor Profile, Aadhaar Verification &amp; Product Catalog
-            </h2>
-          </div>
-
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-[#D6A63A] border-2 border-[#0B1F5B] text-xs font-mono font-black">
-            <Database className="w-3.5 h-3.5" />
-            {progressPercent}% COMPLETE
-          </div>
-        </div>
-
-        <div className="h-3 w-full bg-[#EEF1F9] border border-[#0B1F5B] rounded-full overflow-hidden p-0.5">
-          <div
-            className="h-full bg-[#0B1F5B] rounded-full transition-all duration-300"
-            style={{ width: `${Math.max(8, progressPercent)}%` }}
-          />
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-[11px] font-bold">
-          {[
-            '01. Identity & Brand',
-            '02. Shop Location',
-            '03. Aadhaar & Upload',
-            '04. Products & Photos',
-          ].map((label, i) => (
-            <div
-              key={label}
-              className={`px-3 py-2 rounded-xl border flex items-center justify-between ${
-                completedSteps[i]
-                  ? 'bg-[#D6A63A] border-[#0B1F5B] text-[#0B1F5B]'
-                  : 'bg-[#EEF1F9] border-[#E0E0DA] text-[#5C657E]'
-              }`}
-            >
-              <span>{label}</span>
-              {completedSteps[i] && <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />}
-            </div>
-          ))}
-        </div>
-      </div>
-
+    <div className="space-y-6">
       {error && (
-        <div className="p-4 rounded-2xl bg-[#FFF2EF] border-2 border-[#D6A63A] text-[#D6A63A] text-xs font-bold flex items-start gap-2.5">
+        <div className="p-4 rounded-2xl bg-red-500/15 border border-red-400/45 text-red-200 text-xs font-bold flex items-start gap-2.5">
           <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
           <span>{error}</span>
         </div>
       )}
 
-      <form onSubmit={handleSubmit} noValidate className="space-y-8">
-        {/* SECTION 1: Vendor Name, Email & Necessary Business Details */}
-        <section className="bg-[#FFFFFF] rounded-3xl border-2 border-[#0B1F5B] shadow-ink p-6 sm:p-8 space-y-5">
-          <div className="flex items-center justify-between border-b-2 border-[#0B1F5B] pb-3">
-            <div>
-              <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-[#5C657E]">
-                Step 01
-              </span>
-              <h3 className="text-xl font-black text-[#0B1F5B]">
-                Vendor Identity &amp; Necessary Details
-              </h3>
-            </div>
-            <Store className="w-5 h-5 text-[#0B1F5B]" />
-          </div>
-
+      <form onSubmit={handleSubmit} noValidate className="space-y-6">
+        {/* Box 1: Vendor Profile & Aadhaar Upload */}
+        <div className="bg-gradient-to-br from-[#0B1F5B]/82 via-[#040919]/92 to-[#02040A]/96 backdrop-blur-2xl border border-[#DDB24A]/45 shadow-[0_24px_65px_rgba(0,0,0,0.92),0_0_32px_rgba(11,31,91,0.45)] rounded-[28px] p-6 sm:p-10 space-y-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-extrabold text-[#0B1F5B] mb-1.5">
+              <label className="block text-xs font-extrabold text-[#DDB24A] mb-1.5">
                 Vendor Full Name *
               </label>
               <div className="relative">
-                <User className="w-4 h-4 text-[#5C657E] absolute left-3.5 top-3" />
+                <User className="w-4 h-4 text-[#DDB24A] absolute left-3.5 top-3" />
                 <input
                   type="text"
                   required
                   value={vendorName}
                   onChange={(e) => setVendorName(e.target.value)}
                   placeholder="Your legal full name"
-                  className="w-full pl-10 pr-3.5 py-2.5 bg-[#EEF1F9] border-2 border-[#0B1F5B] rounded-xl text-xs font-semibold text-[#0B1F5B] focus:outline-none focus:bg-[#FFFFFF]"
+                  className="w-full pl-10 pr-3.5 py-2.5 bg-[#040A1E]/75 border border-[#DDB24A]/35 rounded-xl text-xs font-semibold text-[#FFFFFF] placeholder-[#7D8BB2] focus:outline-none focus:border-[#DDB24A]"
                 />
               </div>
             </div>
 
             <div>
-              <label className="flex items-center justify-between text-xs font-extrabold text-[#0B1F5B] mb-1.5">
+              <label className="flex items-center justify-between text-xs font-extrabold text-[#DDB24A] mb-1.5">
                 <span>Email Address *</span>
                 {isEmailLocked && (
-                  <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-[#EEF1F9] border border-[#0B1F5B] text-[#5C657E]">
+                  <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-white/10 border border-[#DDB24A]/35 text-[#C8D3EE]">
                     Locked
                   </span>
                 )}
               </label>
               <div className="relative">
-                <Mail className="w-4 h-4 text-[#5C657E] absolute left-3.5 top-3" />
+                <Mail className="w-4 h-4 text-[#DDB24A] absolute left-3.5 top-3" />
                 <input
                   type="email"
                   required
@@ -459,17 +393,17 @@ export function VendorOnboardingWizard({
                     if (!isEmailLocked) setEmail(e.target.value);
                   }}
                   placeholder="vendor@brand.in"
-                  className={`w-full pl-10 pr-3.5 py-2.5 border-2 border-[#0B1F5B] rounded-xl text-xs font-semibold focus:outline-none ${
+                  className={`w-full pl-10 pr-3.5 py-2.5 border border-[#DDB24A]/35 rounded-xl text-xs font-semibold focus:outline-none ${
                     isEmailLocked
-                      ? 'bg-[#EEF1F9] text-[#5C657E] cursor-not-allowed'
-                      : 'bg-[#EEF1F9] text-[#0B1F5B] focus:bg-[#FFFFFF]'
+                      ? 'bg-[#040A1E]/50 text-[#8F9EC4] cursor-not-allowed'
+                      : 'bg-[#040A1E]/75 text-[#FFFFFF] placeholder-[#7D8BB2] focus:border-[#DDB24A]'
                   }`}
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-extrabold text-[#0B1F5B] mb-1.5">
+              <label className="block text-xs font-extrabold text-[#DDB24A] mb-1.5">
                 Brand / Shop Name *
               </label>
               <input
@@ -478,21 +412,21 @@ export function VendorOnboardingWizard({
                 value={businessName}
                 onChange={(e) => setBusinessName(e.target.value)}
                 placeholder="e.g. Clay & Craft Studio"
-                className="w-full px-3.5 py-2.5 bg-[#EEF1F9] border-2 border-[#0B1F5B] rounded-xl text-xs font-semibold text-[#0B1F5B] focus:outline-none focus:bg-[#FFFFFF]"
+                className="w-full px-3.5 py-2.5 bg-[#040A1E]/75 border border-[#DDB24A]/35 rounded-xl text-xs font-semibold text-[#FFFFFF] placeholder-[#7D8BB2] focus:outline-none focus:border-[#DDB24A]"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-extrabold text-[#0B1F5B] mb-1.5">
+              <label className="block text-xs font-extrabold text-[#DDB24A] mb-1.5">
                 Primary Category *
               </label>
               <select
                 value={businessCategory}
                 onChange={(e) => setBusinessCategory(e.target.value)}
-                className="w-full px-3.5 py-2.5 bg-[#EEF1F9] border-2 border-[#0B1F5B] rounded-xl text-xs font-semibold text-[#0B1F5B] focus:outline-none focus:bg-[#FFFFFF]"
+                className="w-full px-3.5 py-2.5 bg-[#040A1E]/85 border border-[#DDB24A]/35 rounded-xl text-xs font-semibold text-[#FFFFFF] focus:outline-none focus:border-[#DDB24A]"
               >
                 {BUSINESS_CATEGORIES.map((cat) => (
-                  <option key={cat} value={cat}>
+                  <option key={cat} value={cat} className="bg-[#07143D] text-[#FFFFFF]">
                     {cat}
                   </option>
                 ))}
@@ -504,22 +438,22 @@ export function VendorOnboardingWizard({
                   value={customCategory}
                   onChange={(e) => setCustomCategory(e.target.value)}
                   placeholder="Specify your category *"
-                  className="mt-2 w-full px-3.5 py-2.5 bg-[#FFFFFF] border-2 border-[#0B1F5B] rounded-xl text-xs font-semibold text-[#0B1F5B] focus:outline-none"
+                  className="mt-2 w-full px-3.5 py-2.5 bg-[#040A1E]/75 border border-[#DDB24A]/35 rounded-xl text-xs font-semibold text-[#FFFFFF] placeholder-[#7D8BB2] focus:outline-none focus:border-[#DDB24A]"
                 />
               )}
             </div>
 
             <div>
-              <label className="flex items-center justify-between text-xs font-extrabold text-[#0B1F5B] mb-1.5">
+              <label className="flex items-center justify-between text-xs font-extrabold text-[#DDB24A] mb-1.5">
                 <span>Contact Phone Number *</span>
                 {isPhoneLocked && (
-                  <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-[#EEF1F9] border border-[#0B1F5B] text-[#5C657E]">
+                  <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-white/10 border border-[#DDB24A]/35 text-[#C8D3EE]">
                     Locked
                   </span>
                 )}
               </label>
               <div className="relative">
-                <Phone className="w-4 h-4 text-[#5C657E] absolute left-3.5 top-3" />
+                <Phone className="w-4 h-4 text-[#DDB24A] absolute left-3.5 top-3" />
                 <input
                   type="tel"
                   required
@@ -531,17 +465,17 @@ export function VendorOnboardingWizard({
                     if (!isPhoneLocked) setContactPhone(e.target.value);
                   }}
                   placeholder="+91 98765 43210"
-                  className={`w-full pl-10 pr-3.5 py-2.5 border-2 border-[#0B1F5B] rounded-xl text-xs font-semibold focus:outline-none ${
+                  className={`w-full pl-10 pr-3.5 py-2.5 border border-[#DDB24A]/35 rounded-xl text-xs font-semibold focus:outline-none ${
                     isPhoneLocked
-                      ? 'bg-[#EEF1F9] text-[#5C657E] cursor-not-allowed'
-                      : 'bg-[#EEF1F9] text-[#0B1F5B] focus:bg-[#FFFFFF]'
+                      ? 'bg-[#040A1E]/50 text-[#8F9EC4] cursor-not-allowed'
+                      : 'bg-[#040A1E]/75 text-[#FFFFFF] placeholder-[#7D8BB2] focus:border-[#DDB24A]'
                   }`}
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-extrabold text-[#0B1F5B] mb-1.5">
+              <label className="block text-xs font-extrabold text-[#DDB24A] mb-1.5">
                 GSTIN / FSSAI / Udyam Number (Optional)
               </label>
               <input
@@ -549,41 +483,15 @@ export function VendorOnboardingWizard({
                 value={gstOrFssai}
                 onChange={(e) => setGstOrFssai(e.target.value)}
                 placeholder="e.g. 29ABCDE1234F1Z5"
-                className="w-full px-3.5 py-2.5 bg-[#EEF1F9] border-2 border-[#0B1F5B] rounded-xl text-xs font-semibold text-[#0B1F5B] focus:outline-none focus:bg-[#FFFFFF]"
+                className="w-full px-3.5 py-2.5 bg-[#040A1E]/75 border border-[#DDB24A]/35 rounded-xl text-xs font-semibold text-[#FFFFFF] placeholder-[#7D8BB2] focus:outline-none focus:border-[#DDB24A]"
               />
             </div>
 
-            <div className="sm:col-span-2">
-              <label className="block text-xs font-extrabold text-[#0B1F5B] mb-1.5">
-                Brand &amp; Stall Story *
-              </label>
-              <textarea
-                rows={2}
-                required
-                value={businessDescription}
-                onChange={(e) => setBusinessDescription(e.target.value)}
-                placeholder="Tell us about your craft, stall setup requirements, and exhibition experience..."
-                className="w-full px-3.5 py-2.5 bg-[#EEF1F9] border-2 border-[#0B1F5B] rounded-xl text-xs font-medium text-[#0B1F5B] focus:outline-none focus:bg-[#FFFFFF]"
-              />
-            </div>
-          </div>
-        </section>
-
-        {/* SECTION 2: Shop Location */}
-        <section className="bg-[#FFFFFF] rounded-3xl border-2 border-[#0B1F5B] shadow-ink p-6 sm:p-8 space-y-5">
-          <div className="flex items-center justify-between border-b-2 border-[#0B1F5B] pb-3">
-            <div>
-              <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-[#5C657E]">
-                Step 02
-              </span>
-              <h3 className="text-xl font-black text-[#0B1F5B]">Shop Location Details</h3>
-            </div>
-            <MapPin className="w-5 h-5 text-[#0B1F5B]" />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t border-[#DDB24A]/20">
             <div className="sm:col-span-3">
-              <label className="block text-xs font-extrabold text-[#0B1F5B] mb-1.5">
+              <label className="block text-xs font-extrabold text-[#DDB24A] mb-1.5">
                 Full Shop / Workshop / Studio Address *
               </label>
               <input
@@ -592,36 +500,36 @@ export function VendorOnboardingWizard({
                 value={shopLocation}
                 onChange={(e) => setShopLocation(e.target.value)}
                 placeholder="Building no., street, landmark, locality"
-                className="w-full px-3.5 py-2.5 bg-[#EEF1F9] border-2 border-[#0B1F5B] rounded-xl text-xs font-semibold text-[#0B1F5B] focus:outline-none focus:bg-[#FFFFFF]"
+                className="w-full px-3.5 py-2.5 bg-[#040A1E]/75 border border-[#DDB24A]/35 rounded-xl text-xs font-semibold text-[#FFFFFF] placeholder-[#7D8BB2] focus:outline-none focus:border-[#DDB24A]"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-extrabold text-[#0B1F5B] mb-1.5">City *</label>
+              <label className="block text-xs font-extrabold text-[#DDB24A] mb-1.5">City *</label>
               <input
                 type="text"
                 required
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
                 placeholder="e.g. Bengaluru"
-                className="w-full px-3.5 py-2.5 bg-[#EEF1F9] border-2 border-[#0B1F5B] rounded-xl text-xs font-semibold text-[#0B1F5B] focus:outline-none focus:bg-[#FFFFFF]"
+                className="w-full px-3.5 py-2.5 bg-[#040A1E]/75 border border-[#DDB24A]/35 rounded-xl text-xs font-semibold text-[#FFFFFF] placeholder-[#7D8BB2] focus:outline-none focus:border-[#DDB24A]"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-extrabold text-[#0B1F5B] mb-1.5">State *</label>
+              <label className="block text-xs font-extrabold text-[#DDB24A] mb-1.5">State *</label>
               <input
                 type="text"
                 required
                 value={stateName}
                 onChange={(e) => setStateName(e.target.value)}
                 placeholder="e.g. Karnataka"
-                className="w-full px-3.5 py-2.5 bg-[#EEF1F9] border-2 border-[#0B1F5B] rounded-xl text-xs font-semibold text-[#0B1F5B] focus:outline-none focus:bg-[#FFFFFF]"
+                className="w-full px-3.5 py-2.5 bg-[#040A1E]/75 border border-[#DDB24A]/35 rounded-xl text-xs font-semibold text-[#FFFFFF] placeholder-[#7D8BB2] focus:outline-none focus:border-[#DDB24A]"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-extrabold text-[#0B1F5B] mb-1.5">Pincode *</label>
+              <label className="block text-xs font-extrabold text-[#DDB24A] mb-1.5">Pincode *</label>
               <input
                 type="text"
                 required
@@ -629,145 +537,99 @@ export function VendorOnboardingWizard({
                 value={pincode}
                 onChange={(e) => setPincode(e.target.value.replace(/\D/g, ''))}
                 placeholder="560038"
-                className="w-full px-3.5 py-2.5 bg-[#EEF1F9] border-2 border-[#0B1F5B] rounded-xl text-xs font-mono font-bold text-[#0B1F5B] focus:outline-none focus:bg-[#FFFFFF]"
+                className="w-full px-3.5 py-2.5 bg-[#040A1E]/75 border border-[#DDB24A]/35 rounded-xl text-xs font-mono font-bold text-[#FFFFFF] placeholder-[#7D8BB2] focus:outline-none focus:border-[#DDB24A]"
               />
             </div>
           </div>
-        </section>
 
-        {/* SECTION 3: Aadhaar Number & Aadhaar Card Upload */}
-        <section className="bg-[#FFFFFF] rounded-3xl border-2 border-[#0B1F5B] shadow-ink p-6 sm:p-8 space-y-5">
-          <div className="flex items-center justify-between border-b-2 border-[#0B1F5B] pb-3">
-            <div>
-              <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-[#5C657E]">
-                Step 03
-              </span>
-              <h3 className="text-xl font-black text-[#0B1F5B]">
-                Aadhaar Number &amp; Aadhaar Card Upload
-              </h3>
-            </div>
-            <Fingerprint className="w-5 h-5 text-[#0B1F5B]" />
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
-            <div className="space-y-3">
-              <label className="block text-xs font-extrabold text-[#0B1F5B]">
-                12-Digit Aadhaar Number *
-              </label>
-              <input
-                type="text"
-                required
-                value={formatAadharInput(aadharNumber)}
-                onChange={(e) => setAadharNumber(e.target.value.replace(/\D/g, '').slice(0, 12))}
-                placeholder="XXXX XXXX XXXX"
-                className="w-full px-4 py-3 bg-[#EEF1F9] border-2 border-[#0B1F5B] rounded-xl text-sm font-mono font-black tracking-widest text-[#0B1F5B] focus:outline-none focus:bg-[#FFFFFF]"
-              />
-              <div className="flex items-center justify-between text-[11px] font-mono">
-                <span className={aadharDigitsCount === 12 ? 'text-[#16A34A] font-bold' : 'text-[#5C657E]'}>
-                  {aadharDigitsCount}/12 digits entered
-                </span>
-                <span className="text-[#5C657E]">Encrypted &amp; Admin-only</span>
-              </div>
-            </div>
-
-            <div className="space-y-3">
-              <label className="block text-xs font-extrabold text-[#0B1F5B]">
-                Upload Aadhaar Card (Image or PDF) *
-              </label>
-
-              <label className="block border-2 border-dashed border-[#0B1F5B] rounded-2xl bg-[#EEF1F9] hover:bg-[#D6A63A]/25 p-5 text-center cursor-pointer transition-colors">
-                <input
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp,application/pdf"
-                  className="hidden"
-                  onChange={(e) => handleAadharUpload(e.target.files?.[0])}
-                />
-                {uploadingAadhar ? (
-                  <div className="flex items-center justify-center gap-2 text-xs font-bold text-[#0B1F5B]">
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                    Uploading Aadhaar document...
-                  </div>
-                ) : aadharCardUrl ? (
-                  <div className="space-y-2">
-                    {aadharCardUrl.endsWith('.pdf') ? (
-                      <div className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-[#0B1F5B] text-[#D6A63A] text-xs font-mono font-bold">
-                        <FileText className="w-4 h-4" />
-                        {aadharFileName || 'Aadhaar PDF Uploaded'}
-                      </div>
-                    ) : (
-                      <img
-                        src={aadharCardUrl}
-                        alt="Aadhaar preview"
-                        className="h-28 w-auto mx-auto rounded-xl border-2 border-[#0B1F5B] object-cover"
-                      />
-                    )}
-                    <div className="text-[11px] font-bold text-[#16A34A] flex items-center justify-center gap-1">
-                      <CheckCircle2 className="w-3.5 h-3.5" />
-                      Uploaded! Click to replace file
-                    </div>
-                  </div>
-                ) : (
-                  <div className="space-y-1.5">
-                    <UploadCloud className="w-7 h-7 mx-auto text-[#0B1F5B]" />
-                    <div className="text-xs font-extrabold text-[#0B1F5B]">
-                      Click to Upload Aadhaar Card
-                    </div>
-                    <div className="text-[11px] text-[#5C657E]">
-                      JPG, PNG, WEBP or PDF · Max 5MB
-                    </div>
-                  </div>
-                )}
-              </label>
-            </div>
-          </div>
-        </section>
-
-        {/* SECTION 4: Product Images (Up to 5 files) */}
-        <section className="bg-[#FFFFFF] rounded-3xl border-2 border-[#0B1F5B] shadow-ink p-6 sm:p-8 space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b-2 border-[#0B1F5B] pb-3">
-            <div>
-              <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-[#5C657E]">
-                Step 04
-              </span>
-              <h3 className="text-xl font-black text-[#0B1F5B]">Product Images</h3>
-            </div>
-
-            <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#D6A63A] border border-[#0B1F5B] text-[11px] font-mono font-bold text-[#0B1F5B]">
-              {productImages.length} / 5 Uploaded
-            </span>
-          </div>
-
-          {/* Multi-file Upload Dropzone */}
-          {productImages.length < 5 && (
-            <label className="block border-2 border-dashed border-[#0B1F5B] rounded-2xl bg-[#EEF1F9] hover:bg-[#D6A63A]/20 p-7 text-center cursor-pointer transition-colors">
+          {/* Aadhaar Upload */}
+          <div className="space-y-2 pt-2 border-t border-[#DDB24A]/20">
+            <label className="block text-xs font-extrabold text-[#DDB24A]">
+              Aadhaar Card Upload *
+            </label>
+            <label className="block border-2 border-dashed border-[#DDB24A]/45 rounded-2xl silk-glass-soft hover:border-[#F7E3A8] p-6 text-center cursor-pointer transition-colors">
               <input
                 type="file"
-                multiple
-                accept="image/jpeg,image/png,image/webp"
+                accept="image/jpeg,image/png,image/webp,application/pdf"
                 className="hidden"
-                onChange={(e) => {
-                  handleProductImagesUpload(e.target.files);
-                  e.target.value = '';
-                }}
+                onChange={(e) => handleAadharUpload(e.target.files?.[0])}
               />
-              {uploadingProducts ? (
-                <div className="flex items-center justify-center gap-2 text-xs font-bold text-[#0B1F5B]">
-                  <Loader2 className="w-5 h-5 animate-spin" />
-                  Uploading product images...
+              {uploadingAadhar ? (
+                <div className="flex items-center justify-center gap-2 text-xs font-bold text-[#F7E3A8]">
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  Uploading...
+                </div>
+              ) : aadharCardUrl ? (
+                <div className="space-y-2">
+                  {aadharCardUrl.endsWith('.pdf') ? (
+                    <div className="inline-flex items-center gap-2 px-3 py-2 rounded-xl btn-gold-silk text-xs font-mono font-bold">
+                      <FileText className="w-4 h-4" />
+                      {aadharFileName || 'Aadhaar PDF Uploaded'}
+                    </div>
+                  ) : (
+                    <img
+                      src={aadharCardUrl}
+                      alt="Aadhaar preview"
+                      className="h-24 w-auto mx-auto rounded-xl border border-[#DDB24A]/45 object-cover"
+                    />
+                  )}
+                  <div className="text-[11px] font-bold text-[#4ADE80] flex items-center justify-center gap-1">
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    Uploaded · Click to replace
+                  </div>
                 </div>
               ) : (
                 <div className="space-y-1.5">
-                  <ImageIcon className="w-8 h-8 mx-auto text-[#0B1F5B]" />
-                  <div className="text-sm font-extrabold text-[#0B1F5B]">
-                    Click to Upload Product Images *
+                  <UploadCloud className="w-7 h-7 mx-auto text-[#DDB24A]" />
+                  <div className="text-xs font-extrabold text-[#FFFFFF]">
+                    Upload Aadhaar Card
                   </div>
-                  <div className="text-xs text-[#5C657E]">
-                    Upload up to 5 files (JPG, PNG, WEBP · No file size limit)
+                  <div className="text-[11px] text-[#B8C4E0]">
+                    JPG, PNG, WEBP or PDF
                   </div>
                 </div>
               )}
             </label>
-          )}
+          </div>
+        </div>
+
+        {/* Box 2: Product Images (0/5) + Save Button */}
+        <div className="bg-gradient-to-br from-[#0B1F5B]/82 via-[#040919]/92 to-[#02040A]/96 backdrop-blur-2xl border border-[#DDB24A]/45 shadow-[0_24px_65px_rgba(0,0,0,0.92),0_0_32px_rgba(11,31,91,0.45)] rounded-[28px] p-6 sm:p-10 space-y-6">
+          <div className="space-y-2">
+            <label className="block text-xs font-extrabold text-[#DDB24A]">
+              Product Images ({productImages.length}/5) *
+            </label>
+            {productImages.length < 5 && (
+              <label className="block border-2 border-dashed border-[#DDB24A]/45 rounded-2xl silk-glass-soft hover:border-[#F7E3A8] p-6 text-center cursor-pointer transition-colors">
+                <input
+                  type="file"
+                  multiple
+                  accept="image/jpeg,image/png,image/webp"
+                  className="hidden"
+                  onChange={(e) => {
+                    handleProductImagesUpload(e.target.files);
+                    e.target.value = '';
+                  }}
+                />
+                {uploadingProducts ? (
+                  <div className="flex items-center justify-center gap-2 text-xs font-bold text-[#F7E3A8]">
+                    <Loader2 className="w-5 h-5 animate-spin" />
+                    Uploading...
+                  </div>
+                ) : (
+                  <div className="space-y-1.5">
+                    <ImageIcon className="w-7 h-7 mx-auto text-[#DDB24A]" />
+                    <div className="text-xs font-extrabold text-[#FFFFFF]">
+                      Upload Product Images
+                    </div>
+                    <div className="text-[11px] text-[#B8C4E0]">
+                      Up to 5 photos (JPG, PNG, WEBP)
+                    </div>
+                  </div>
+                )}
+              </label>
+            )}
+          </div>
 
           {/* Uploaded Product Images Grid */}
           {productImages.length > 0 && (
@@ -775,49 +637,48 @@ export function VendorOnboardingWizard({
               {productImages.map((img, idx) => (
                 <div
                   key={img.id}
-                  className="relative group rounded-2xl border-2 border-[#0B1F5B] bg-[#EEF1F9] overflow-hidden shadow-ink-sm"
+                  className="relative group rounded-2xl border border-[#DDB24A]/40 silk-glass-soft overflow-hidden"
                 >
                   <img
                     src={img.image_url}
                     alt={`Product ${idx + 1}`}
-                    className="h-32 w-full object-cover"
+                    className="h-28 w-full object-cover"
                   />
                   <button
                     type="button"
                     onClick={() => removeProductImage(img.id)}
                     aria-label="Remove product image"
-                    className="absolute top-2 right-2 w-7 h-7 rounded-full bg-[#0B1F5B] text-[#FFFFFF] hover:bg-[#D6A63A] flex items-center justify-center transition-colors cursor-pointer"
+                    className="absolute top-2 right-2 w-7 h-7 rounded-full bg-[#07143D]/90 text-[#FFFFFF] hover:bg-[#DDB24A] hover:text-[#07143D] border border-[#DDB24A]/50 flex items-center justify-center transition-colors cursor-pointer"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
-                  <div className="px-2.5 py-1.5 text-[10px] font-mono font-bold text-[#0B1F5B] truncate bg-[#FFFFFF] border-t border-[#0B1F5B]">
+                  <div className="px-2.5 py-1.5 text-[10px] font-mono font-bold text-[#F7E3A8] truncate bg-[#040A1E]/85 border-t border-[#DDB24A]/30">
                     Image #{idx + 1}
                   </div>
                 </div>
               ))}
             </div>
           )}
-        </section>
 
-        {/* Final Submit Button */}
-        <button
-          type="submit"
-          disabled={submitting || uploadingAadhar || uploadingProducts}
-          className="w-full py-4 px-6 rounded-2xl bg-[#0B1F5B] hover:bg-[#D6A63A] text-[#FFFFFF] hover:text-[#0B1F5B] border-2 border-[#0B1F5B] font-black text-sm flex items-center justify-center gap-2.5 transition-all shadow-ink cursor-pointer disabled:opacity-50"
-        >
-          {submitting ? (
-            <>
-              <Loader2 className="w-5 h-5 animate-spin" />
-              Saving Your Vendor Profile &amp; Product Catalog...
-            </>
-          ) : (
-            <>
-              <Database className="w-5 h-5" />
-              Save Vendor Profile, Aadhaar &amp; Product Catalog
-              <ArrowRight className="w-5 h-5" />
-            </>
-          )}
-        </button>
+          {/* Save Button */}
+          <button
+            type="submit"
+            disabled={submitting || uploadingAadhar || uploadingProducts}
+            className="w-full py-4 px-6 rounded-full btn-gold-silk font-black text-sm flex items-center justify-center gap-2.5 transition-all cursor-pointer disabled:opacity-50"
+          >
+            {submitting ? (
+              <>
+                <Loader2 className="w-5 h-5 animate-spin" />
+                Saving...
+              </>
+            ) : (
+              <>
+                <span>Save Profile</span>
+                <ArrowRight className="w-5 h-5" />
+              </>
+            )}
+          </button>
+        </div>
       </form>
     </div>
   );

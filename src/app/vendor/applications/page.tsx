@@ -13,26 +13,27 @@ export default async function VendorApplicationsPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
-      <div className="border-b border-[#E5E0D7] pb-4">
-        <span className="text-xs font-bold uppercase tracking-wider text-[#64786B]">
-          Application Management
+      <div className="border-b border-[#DDB24A]/30 pb-5">
+        <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#DDB24A]">
+          ✦ Application Management
         </span>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0B1F5B] tracking-tight mt-0.5">
-          My Stall Applications
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-[#FFFFFF] tracking-tight mt-1">
+          My Stall{' '}
+          <span className="text-gold-gradient">Applications</span>
         </h1>
-        <p className="text-sm text-[#747B80]">
+        <p className="text-sm text-[#B8C4E0] mt-1">
           Track organizer reviews, decision feedback, and proceed to payment for approved stall spaces.
         </p>
       </div>
 
       {applications.length === 0 ? (
-        <div className="text-center py-16 bg-[#FFFFFF] rounded-2xl border border-[#E5E0D7] p-8 space-y-4">
-          <Store className="w-12 h-12 text-[#747B80] mx-auto" />
-          <h3 className="text-base font-bold text-[#0B1F5B]">No applications submitted yet.</h3>
-          <p className="text-xs text-[#747B80]">Browse open exhibitions and apply for stall categories with zero upfront fee.</p>
+        <div className="text-center py-16 silk-glass-card rounded-3xl p-8 space-y-4">
+          <Store className="w-12 h-12 text-[#DDB24A] mx-auto" />
+          <h3 className="text-base font-bold text-[#FFFFFF]">No applications submitted yet.</h3>
+          <p className="text-xs text-[#B8C4E0]">Browse open exhibitions and apply for stall categories with zero upfront fee.</p>
           <Link
             href="/events"
-            className="inline-block px-5 py-2.5 bg-[#0B1F5B] text-white font-semibold text-xs rounded-lg"
+            className="inline-block px-6 py-2.5 btn-gold-silk font-black text-xs rounded-full"
           >
             Discover Exhibitions
           </Link>
@@ -49,29 +50,29 @@ export default async function VendorApplicationsPage() {
             return (
               <div
                 key={app.id}
-                className="bg-[#FFFFFF] rounded-2xl border border-[#E5E0D7] shadow-curated p-6 sm:p-7 space-y-4"
+                className="silk-glass-card rounded-3xl p-6 sm:p-7 space-y-4"
               >
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E5E0D7] pb-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#DDB24A]/25 pb-4">
                   <div>
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-[#64786B]">
+                    <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#DDB24A]">
                       Application #{app.id.slice(0, 8)} • Applied on {formatDateOnly(app.created_at)}
                     </span>
-                    <h2 className="text-xl font-bold text-[#0B1F5B] mt-0.5">
+                    <h2 className="text-xl font-bold text-[#FFFFFF] mt-0.5">
                       {app.event?.title}
                     </h2>
-                    <div className="text-xs text-[#747B80]">
+                    <div className="text-xs text-[#B8C4E0]">
                       {app.event?.venue_name}, {app.event?.city}
                     </div>
                   </div>
 
                   <div className="flex items-center gap-3">
                     <span
-                      className={`px-3 py-1 rounded-md text-xs font-bold uppercase ${
+                      className={`px-3.5 py-1 rounded-full text-xs font-bold uppercase ${
                         app.status === 'approved'
-                          ? 'bg-[#EFEAE1] text-[#287653] border border-[#E5E0D7]'
+                          ? 'bg-emerald-500/20 text-emerald-200 border border-emerald-400/40'
                           : app.status === 'pending'
-                          ? 'bg-[#EFEAE1] text-[#94620B] border border-[#E5E0D7]'
-                          : 'bg-[#EFEAE1] text-[#B33A3A] border border-[#E5E0D7]'
+                          ? 'bg-[#DDB24A]/20 text-[#F7E3A8] border border-[#DDB24A]/40'
+                          : 'bg-red-500/20 text-red-200 border border-red-400/40'
                       }`}
                     >
                       {app.status === 'approved'
@@ -85,19 +86,19 @@ export default async function VendorApplicationsPage() {
 
                 {/* Details Grid */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
-                  <div className="p-3.5 bg-[#F7F5F0] rounded-xl border border-[#E5E0D7]">
-                    <span className="text-[#747B80] block mb-0.5">Stall Category</span>
-                    <strong className="text-[#0B1F5B] text-sm">{app.stall_type?.name}</strong>
+                  <div className="p-3.5 silk-glass-soft rounded-xl">
+                    <span className="text-[#B8C4E0] block mb-0.5">Stall Category</span>
+                    <strong className="text-[#FFFFFF] text-sm">{app.stall_type?.name}</strong>
                   </div>
 
-                  <div className="p-3.5 bg-[#F7F5F0] rounded-xl border border-[#E5E0D7]">
-                    <span className="text-[#747B80] block mb-0.5">Requested Quantity</span>
-                    <strong className="text-[#0B1F5B] text-sm">{app.quantity} stall(s)</strong>
+                  <div className="p-3.5 silk-glass-soft rounded-xl">
+                    <span className="text-[#B8C4E0] block mb-0.5">Requested Quantity</span>
+                    <strong className="text-[#FFFFFF] text-sm">{app.quantity} stall(s)</strong>
                   </div>
 
-                  <div className="p-3.5 bg-[#F7F5F0] rounded-xl border border-[#E5E0D7]">
-                    <span className="text-[#747B80] block mb-0.5">Approved Total Rate</span>
-                    <strong className="text-[#0B1F5B] text-sm">
+                  <div className="p-3.5 silk-glass-soft rounded-xl">
+                    <span className="text-[#B8C4E0] block mb-0.5">Approved Total Rate</span>
+                    <strong className="text-[#DDB24A] font-mono text-sm">
                       {formatPaiseToINR((app.stall_type?.price_paise || 0) * app.quantity)}
                     </strong>
                   </div>
@@ -105,8 +106,8 @@ export default async function VendorApplicationsPage() {
 
                 {/* Organizer Review Feedback */}
                 {app.decision_reason && (
-                  <div className="p-3 bg-[#EFEAE1] rounded-xl border border-[#E5E0D7] text-xs text-[#0B1F5B]">
-                    <strong className="block text-[#0B1F5B] font-semibold mb-0.5">
+                  <div className="p-3 silk-glass-soft rounded-xl text-xs text-[#C8D3EE]">
+                    <strong className="block text-[#DDB24A] font-semibold mb-0.5">
                       Organizer Notes:
                     </strong>
                     {app.decision_reason}
@@ -115,17 +116,17 @@ export default async function VendorApplicationsPage() {
 
                 {/* Action CTA for Approved Bookings */}
                 {app.status === 'approved' && booking && (
-                  <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-[#E5E0D7]">
-                    <div className="flex items-center gap-2 text-xs text-[#747B80]">
-                      <Clock className="w-4 h-4 text-[#0B1F5B]" />
+                  <div className="pt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-[#DDB24A]/20">
+                    <div className="flex items-center gap-2 text-xs text-[#B8C4E0]">
+                      <Clock className="w-4 h-4 text-[#DDB24A]" />
                       {booking.status === 'confirmed' ? (
-                        <span className="text-[#287653] font-bold flex items-center gap-1">
-                          <CheckCircle2 className="w-4 h-4" /> Paid & Confirmed
+                        <span className="text-[#4ADE80] font-bold flex items-center gap-1">
+                          <CheckCircle2 className="w-4 h-4" /> Paid &amp; Confirmed
                         </span>
                       ) : isHoldActive ? (
                         <span>
                           Active Hold Expires at:{' '}
-                          <strong className="text-[#0B1F5B]">
+                          <strong className="text-[#FFFFFF]">
                             {new Date(booking.hold_expires_at).toLocaleTimeString('en-IN', {
                               hour: '2-digit',
                               minute: '2-digit',
@@ -133,21 +134,21 @@ export default async function VendorApplicationsPage() {
                           </strong>
                         </span>
                       ) : (
-                        <span className="text-[#B33A3A] font-medium">Hold Expired</span>
+                        <span className="text-red-300 font-medium">Hold Expired</span>
                       )}
                     </div>
 
                     {booking.status === 'confirmed' ? (
                       <Link
                         href="/vendor/bookings"
-                        className="px-4 py-2 bg-[#287653] hover:bg-[#1E5A3F] text-white font-semibold text-xs rounded-lg transition-colors"
+                        className="px-4 py-2 bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 font-semibold text-xs rounded-full transition-colors"
                       >
                         View Confirmed Pass
                       </Link>
                     ) : (
                       <Link
                         href={`/vendor/bookings/${booking.id}/pay`}
-                        className="px-5 py-2.5 bg-[#0B1F5B] hover:bg-[#98432B] text-white font-bold text-xs rounded-lg transition-colors flex items-center justify-center gap-1.5"
+                        className="px-5 py-2.5 btn-gold-silk font-black text-xs rounded-full transition-all flex items-center justify-center gap-1.5"
                       >
                         Complete Checkout (30m Hold)
                         <ArrowRight className="w-3.5 h-3.5" />

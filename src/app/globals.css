@@ -22,9 +22,9 @@
     --color-paper: #f6f7fb;
     --color-surface: #ffffff;
     --color-soft: #eef1f9;
-    --color-accent: #d6a63a;
+    --color-accent: #DDB24A;
     --color-accent-hover: #be8f28;
-    --color-signal: #d6a63a;
+    --color-signal: #DDB24A;
     --color-emerald: #16a34a;
     --color-muted: #5c657e;
     --color-border: #d4dcf0;
@@ -60,7 +60,7 @@ body {
 }
 
 .shadow-accent {
-  box-shadow: 0 20px 50px -12px rgba(214, 166, 58, 0.28);
+  box-shadow: 0 20px 50px -12px rgba(221, 178, 74, 0.28);
 }
 
 .bg-grid-pattern {
@@ -203,4 +203,57 @@ body {
 
 ::-webkit-scrollbar-thumb:hover {
   background: #ff4a1c;
+}
+
+/* Midnight Silk & Metallic Gold Portal Theme */
+.font-serif-display {
+  font-family: var(--font-serif), Georgia, serif;
+}
+
+.text-gold-gradient {
+  background: linear-gradient(135deg, #fbf0c9 0%, #ddb24a 48%, #b98b2a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.btn-gold-silk {
+  background: linear-gradient(135deg, #f7e3a8 0%, #ddb24a 52%, #b98b2a 100%);
+  color: #02040a;
+  box-shadow: 0 10px 28px -6px rgba(221, 178, 74, 0.52);
+}
+
+.btn-gold-silk:hover {
+  background: linear-gradient(135deg, #fff5d6 0%, #e7be5b 52%, #ddb24a 100%);
+  box-shadow: 0 14px 34px -6px rgba(221, 178, 74, 0.7);
+}
+
+.silk-glass-card {
+  background: linear-gradient(
+    155deg,
+    rgba(11, 31, 91, 0.78) 0%,
+    rgba(5, 12, 34, 0.9) 55%,
+    rgba(2, 4, 10, 0.96) 100%
+  );
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(221, 178, 74, 0.36);
+  box-shadow:
+    0 24px 55px -15px rgba(0, 0, 0, 0.85),
+    0 0 28px -10px rgba(11, 31, 91, 0.65),
+    inset 0 1px 0 rgba(247, 227, 168, 0.18);
+}
+
+.silk-glass-soft {
+  background: linear-gradient(145deg, rgba(11, 31, 91, 0.55) 0%, rgba(2, 5, 14, 0.88) 100%);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(221, 178, 74, 0.26);
+}
+
+.portal-silk .bg-grid-pattern {
+  background-image:
+    linear-gradient(to right, rgba(221, 178, 74, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(221, 178, 74, 0.06) 1px, transparent 1px);
+  background-size: 36px 36px;
 }

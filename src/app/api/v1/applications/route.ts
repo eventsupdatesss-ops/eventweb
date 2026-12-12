@@ -40,9 +40,9 @@ export async function POST(request: Request) {
 
     const body = await request.json();
 
-    if (!body.eventId || !body.stallTypeId || !body.quantity || body.quantity < 1) {
+    if (!body.eventId || !body.quantity || Number(body.quantity) < 1) {
       return NextResponse.json(
-        { error: { code: 'INVALID_INPUT', message: 'Valid stallTypeId and positive quantity are required.' } },
+        { error: { code: 'INVALID_INPUT', message: 'Valid eventId and positive quantity are required.' } },
         { status: 400 }
       );
     }
@@ -51,7 +51,7 @@ export async function POST(request: Request) {
 
     const passRecord = await DataService.submitStallApplication({
       event_id: String(body.eventId),
-      stall_type_id: String(body.stallTypeId),
+      stall_type_id: body.stallTypeId ? String(body.stallTypeId) : null,
       vendor_email: session.email,
       vendor_name: reg?.vendor_name || session.name,
       vendor_phone: reg?.contact_phone || session.phone || null,

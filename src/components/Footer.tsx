@@ -4,14 +4,14 @@ import { MapPin, Phone } from 'lucide-react';
 
 export function Footer() {
   return (
-    <footer className="bg-[#0B1F5B] text-[#D6DDF0] border-t-2 border-[#D6A63A]">
+    <footer className="relative z-10 bg-gradient-to-b from-[#061133] via-[#02040A] to-[#000000] text-[#E2E8F0]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8 sm:gap-10">
           {/* Brand Info */}
           <div className="space-y-4 md:col-span-1">
             <Link
               href="/"
-              className="inline-flex items-center px-3.5 py-2 rounded-2xl bg-[#FFFFFF] border-2 border-[#D6A63A]"
+              className="inline-flex items-center px-3.5 py-2 rounded-2xl bg-[#FFFFFF] border-2 border-[#DDB24A]"
             >
               <img
                 src="/brand/logo.png"
@@ -22,7 +22,7 @@ export function Footer() {
             <p className="text-xs text-[#D6DDF0]/85 leading-relaxed">
               Event.updates organizes high-energy pop-ups, exhibitions, and brand showcases across colleges, residential apartments, malls, and lifestyle venues in Chennai.
             </p>
-            <div className="inline-flex items-center gap-1.5 text-[11px] font-mono font-bold text-[#D6A63A]">
+            <div className="inline-flex items-center gap-1.5 text-[11px] font-mono font-bold text-[#DDB24A]">
               <MapPin className="w-3.5 h-3.5" />
               <span>NOW LIVE IN CHENNAI</span>
             </div>
@@ -35,22 +35,22 @@ export function Footer() {
             </h4>
             <ul className="space-y-2.5 text-xs">
               <li>
-                <Link href="/login?role=vendor" className="hover:text-[#D6A63A] transition-colors">
+                <Link href="/vendor/login" className="hover:text-[#DDB24A] transition-colors">
                   Book a Stall (Vendor)
                 </Link>
               </li>
               <li>
-                <Link href="/login?role=organizer" className="hover:text-[#D6A63A] transition-colors">
+                <Link href="/organizer/login" className="hover:text-[#DDB24A] transition-colors">
                   Organizer Portal
                 </Link>
               </li>
               <li>
-                <Link href="/events" className="hover:text-[#D6A63A] transition-colors">
+                <Link href="/events" className="hover:text-[#DDB24A] transition-colors">
                   Upcoming Chennai Events
                 </Link>
               </li>
               <li>
-                <Link href="/vendor/bookings" className="hover:text-[#D6A63A] transition-colors">
+                <Link href="/vendor/bookings" className="hover:text-[#DDB24A] transition-colors">
                   My Stall Passes
                 </Link>
               </li>
@@ -63,7 +63,7 @@ export function Footer() {
               Where We Host
             </h4>
             <ul className="space-y-2.5 text-xs">
-              <li className="text-[#D6A63A] font-semibold">★ College Cultural Fests</li>
+              <li>College Cultural Fests</li>
               <li>Apartment Community Carnivals</li>
               <li>Tech Park &amp; Corporate Pop-Ups</li>
               <li>Weekend Flea &amp; Lifestyle Markets</li>
@@ -79,7 +79,7 @@ export function Footer() {
               <li>
                 <a
                   href="tel:+918610873714"
-                  className="inline-flex items-center gap-2 text-[#D6A63A] hover:text-[#FFFFFF] font-bold transition-colors"
+                  className="inline-flex items-center gap-2 text-[#DDB24A] hover:text-[#FFFFFF] font-bold transition-colors"
                 >
                   <Phone className="w-3.5 h-3.5 shrink-0" />
                   <span>+91 86108 73714</span>
@@ -88,7 +88,7 @@ export function Footer() {
               <li>
                 <a
                   href="tel:+919345877019"
-                  className="inline-flex items-center gap-2 text-[#D6A63A] hover:text-[#FFFFFF] font-bold transition-colors"
+                  className="inline-flex items-center gap-2 text-[#DDB24A] hover:text-[#FFFFFF] font-bold transition-colors"
                 >
                   <Phone className="w-3.5 h-3.5 shrink-0" />
                   <span>+91 93458 77019</span>
@@ -99,7 +99,7 @@ export function Footer() {
                   href="https://www.instagram.com/event.updates_"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 hover:text-[#D6A63A] transition-colors"
+                  className="inline-flex items-center gap-2 hover:text-[#DDB24A] transition-colors"
                 >
                   <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 fill-current shrink-0" aria-hidden="true">
                     <path d="M7.75 2h8.5A5.75 5.75 0 0 1 22 7.75v8.5A5.75 5.75 0 0 1 16.25 22h-8.5A5.75 5.75 0 0 1 2 16.25v-8.5A5.75 5.75 0 0 1 7.75 2Zm0 1.8A3.95 3.95 0 0 0 3.8 7.75v8.5a3.95 3.95 0 0 0 3.95 3.95h8.5a3.95 3.95 0 0 0 3.95-3.95v-8.5a3.95 3.95 0 0 0-3.95-3.95h-8.5Zm9.1 1.35a1.15 1.15 0 1 1 0 2.3 1.15 1.15 0 0 1 0-2.3ZM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 1.8a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4Z" />

@@ -25,8 +25,8 @@ export function AdminVendorDecision({
           decision,
           reason:
             decision === 'verified'
-              ? 'Aadhaar KYC, shop location, and product catalog verified'
-              : 'Incomplete or unclear KYC documentation',
+              ? 'Aadhaar, shop location, and product catalog verified'
+              : 'Incomplete or unclear verification documentation',
         }),
       });
       router.refresh();
@@ -41,7 +41,7 @@ export function AdminVendorDecision({
         <button
           onClick={() => handleDecision('verified')}
           disabled={loading}
-          className="px-3.5 py-2 bg-[#D6A63A] hover:bg-[#0B1F5B] text-[#0B1F5B] hover:text-[#D6A63A] border-2 border-[#0B1F5B] font-extrabold text-xs rounded-xl flex items-center gap-1.5 cursor-pointer disabled:opacity-50 transition-colors"
+          className="px-4 py-2 btn-gold-silk font-black text-xs rounded-full flex items-center gap-1.5 cursor-pointer disabled:opacity-50 transition-all"
         >
           {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
           Verify Vendor
@@ -52,7 +52,7 @@ export function AdminVendorDecision({
         <button
           onClick={() => handleDecision('rejected')}
           disabled={loading}
-          className="px-3.5 py-2 bg-[#FFFFFF] hover:bg-[#FFF2EF] text-[#0B1F5B] hover:text-[#D6A63A] border-2 border-[#0B1F5B] font-bold text-xs rounded-xl flex items-center gap-1 cursor-pointer disabled:opacity-50 transition-colors"
+          className="px-4 py-2 bg-red-500/15 hover:bg-red-500/30 text-red-200 border border-red-400/40 font-bold text-xs rounded-full flex items-center gap-1 cursor-pointer disabled:opacity-50 transition-colors"
         >
           <X className="w-3.5 h-3.5" />
           Decline

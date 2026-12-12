@@ -4,6 +4,7 @@
 
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { createAdminSupabaseClient } from '@/lib/supabase/admin';
+import { buildGoogleMapsUrl } from '@/lib/utils';
 import type { 
   EventItem, 
   EventStallType, 
@@ -15,6 +16,7 @@ import type {
   OrganizerProfile,
   VendorProfile,
   VendorRegistration,
+  VendorVerificationStatus,
   VendorProduct,
   NotificationItem,
   AdminAuditLog
@@ -122,6 +124,7 @@ export interface OrganizerAccountRecord {
   city: string;
   state: string;
   pincode: string;
+  venue_map_url?: string | null;
   bio: string | null;
   verification_status: 'pending_review' | 'verified' | 'rejected';
   created_at: string;
@@ -132,6 +135,7 @@ export interface OrganizerEventRecord extends EventItem {
   organizer_name: string;
   organizer_email: string | null;
   pincode: string;
+  venue_map_url?: string | null;
   total_stalls: number;
   stall_types?: EventStallType[];
   booked_stalls?: number;
@@ -144,6 +148,7 @@ export interface StallPassRecord {
   event_title: string;
   venue_name: string;
   city: string;
+  venue_map_url?: string | null;
   starts_at: string;
   organizer_email: string | null;
   vendor_email: string;
@@ -164,6 +169,8 @@ export interface StallPassRecord {
   updated_at: string;
   vendor_kyc_status?: 'pending_review' | 'verified' | 'rejected' | 'not_submitted';
   vendor_shop_location?: string | null;
+  vendor_category?: string | null;
+  vendor_products?: Array<{ name: string; category: string; image_url: string | null }>;
 }
 
 interface SandboxVendorStore {
@@ -174,6 +181,7 @@ interface SandboxVendorStore {
   organizerEvents: OrganizerEventRecord[];
   organizerStallTypes: EventStallType[];
   stallPasses: StallPassRecord[];
+  eventPosterById: Record<string, string>;
 }
 
 const globalForSandbox = globalThis as unknown as {
@@ -189,6 +197,7 @@ if (!globalForSandbox.__eventUpdatesSandboxStore) {
     organizerEvents: [],
     organizerStallTypes: [],
     stallPasses: [],
+    eventPosterById: {},
   };
 }
 if (!globalForSandbox.__eventUpdatesSandboxStore.organizerAccounts) {
@@ -203,6 +212,9 @@ if (!globalForSandbox.__eventUpdatesSandboxStore.organizerStallTypes) {
 if (!globalForSandbox.__eventUpdatesSandboxStore.stallPasses) {
   globalForSandbox.__eventUpdatesSandboxStore.stallPasses = [];
 }
+if (!globalForSandbox.__eventUpdatesSandboxStore.eventPosterById) {
+  globalForSandbox.__eventUpdatesSandboxStore.eventPosterById = {};
+}
 
 const inMemoryVendorAccounts = globalForSandbox.__eventUpdatesSandboxStore.vendorAccounts;
 const inMemoryVendorRegistrations = globalForSandbox.__eventUpdatesSandboxStore.vendorRegistrations;
@@ -211,6 +223,7 @@ const inMemoryOrganizerAccounts = globalForSandbox.__eventUpdatesSandboxStore.or
 const inMemoryOrganizerEvents = globalForSandbox.__eventUpdatesSandboxStore.organizerEvents;
 const inMemoryOrganizerStallTypes = globalForSandbox.__eventUpdatesSandboxStore.organizerStallTypes;
 const inMemoryStallPasses = globalForSandbox.__eventUpdatesSandboxStore.stallPasses;
+const inMemoryEventPosterById = globalForSandbox.__eventUpdatesSandboxStore.eventPosterById;
 
 // ==============================================================================
 // DOMAIN SERVICES
@@ -237,40 +250,25 @@ export const DataService = {
     city?: string;
     category?: string;
     search?: string;
-  }): Promise<EventItem[]> {
-    let orgEvents: OrganizerEventRecord[] = [];
-    if (isSupabaseServiceConfigured()) {
-      try {
-        const admin = createAdminSupabaseClient();
-        const { data, error } = await admin
-          .from('organizer_events')
-          .select('*')
-          .eq('publication_status', 'published')
-          .eq('review_status', 'approved')
-          .order('starts_at', { ascending: true });
-        if (!error && data) {
-          orgEvents = data.map((row) => ({
-            ...row,
-            organizer_id: row.organizer_account_id || 'organizer',
-            country: 'India',
-            terms_text: null,
-            submitted_at: row.created_at,
-            published_at: row.updated_at,
-          })) as OrganizerEventRecord[];
-        }
-      } catch {
-        // Fallback to in-memory when 006 migration has not been run yet
-      }
-    } else {
-      orgEvents = inMemoryOrganizerEvents.filter(
-        (e) => e.publication_status === 'published' && e.review_status === 'approved'
-      );
-    }
-
-    const demoPublished = inMemoryEvents.filter(
+  }): Promise<OrganizerEventRecord[]> {
+    const allOrg = await this.getAllOrganizerEvents();
+    const orgEvents = allOrg.filter(
       (e) => e.publication_status === 'published' && e.review_status === 'approved'
     );
-    let events: EventItem[] = [...orgEvents, ...demoPublished];
+
+    const demoPublished = inMemoryEvents
+      .filter((e) => e.publication_status === 'published' && e.review_status === 'approved')
+      .map((e) => ({
+        ...e,
+        organizer_name: 'Event.updates',
+        organizer_email: null,
+        pincode: '',
+        total_stalls: 20,
+        venue_map_url: buildGoogleMapsUrl(e.venue_name, e.address, e.city),
+        stall_types: inMemoryStallTypes.filter((s) => s.event_id === e.id),
+      })) as OrganizerEventRecord[];
+
+    let events: OrganizerEventRecord[] = [...orgEvents, ...demoPublished];
 
     if (filters?.city && filters.city !== 'All Cities') {
       events = events.filter((e) => e.city.toLowerCase() === filters.city!.toLowerCase());
@@ -291,10 +289,14 @@ export const DataService = {
       );
     }
 
-    return events;
+    return events.sort((a, b) => new Date(a.starts_at).getTime() - new Date(b.starts_at).getTime());
   },
 
-  async getEventById(eventId: string): Promise<EventItem | null> {
+  async getEventById(eventId: string): Promise<OrganizerEventRecord | null> {
+    const allOrg = await this.getAllOrganizerEvents();
+    const orgMatch = allOrg.find((e) => e.id === eventId);
+    if (orgMatch) return orgMatch;
+
     if (isSupabaseServiceConfigured()) {
       try {
         const admin = createAdminSupabaseClient();
@@ -307,11 +309,18 @@ export const DataService = {
           return {
             ...data,
             organizer_id: data.organizer_account_id || 'organizer',
+            organizer_name: data.organizer_name || 'Event.updates',
+            organizer_email: data.organizer_email || null,
+            pincode: data.pincode || '',
+            total_stalls: data.total_stalls || 20,
+            venue_map_url:
+              data.venue_map_url || buildGoogleMapsUrl(data.venue_name, data.address, data.city),
+            poster_url: data.poster_url || inMemoryEventPosterById[data.id] || null,
             country: 'India',
             terms_text: null,
             submitted_at: data.created_at,
             published_at: data.updated_at,
-          } as EventItem;
+          } as OrganizerEventRecord;
         }
       } catch {
         // fallback
@@ -319,7 +328,17 @@ export const DataService = {
     }
     const memOrg = inMemoryOrganizerEvents.find((e) => e.id === eventId);
     if (memOrg) return memOrg;
-    return inMemoryEvents.find((e) => e.id === eventId) || null;
+    const demoEv = inMemoryEvents.find((e) => e.id === eventId);
+    if (!demoEv) return null;
+    return {
+      ...demoEv,
+      organizer_name: 'Event.updates',
+      organizer_email: null,
+      pincode: '',
+      total_stalls: 20,
+      venue_map_url: buildGoogleMapsUrl(demoEv.venue_name, demoEv.address, demoEv.city),
+      poster_url: demoEv.poster_url || inMemoryEventPosterById[demoEv.id] || null,
+    };
   },
 
   async getStallTypesForEvent(eventId: string): Promise<EventStallType[]> {
@@ -1055,7 +1074,7 @@ export const DataService = {
 
       const { data: existing } = await admin
         .from('vendor_registrations')
-        .select('id')
+        .select('id, verification_status')
         .eq('email', normalizedEmail)
         .maybeSingle();
 
@@ -1087,7 +1106,7 @@ export const DataService = {
         aadhar_number: input.aadhar_number.replace(/\s+/g, ''),
         aadhar_card_path: input.aadhar_card_path || null,
         aadhar_card_url: input.aadhar_card_url || null,
-        verification_status: 'pending_review',
+        verification_status: existing?.verification_status === 'verified' ? 'verified' : 'pending_review',
         updated_at: now,
       };
 
@@ -1272,6 +1291,125 @@ export const DataService = {
     };
   },
 
+  async adminUpsertVendor(input: {
+    id?: string;
+    vendor_name: string;
+    email: string;
+    business_name: string;
+    business_category: string;
+    contact_phone: string;
+    shop_location: string;
+    city: string;
+    state: string;
+    pincode: string;
+    gst_or_fssai?: string | null;
+    business_description?: string | null;
+    aadhar_number?: string;
+    aadhar_card_url?: string | null;
+    verification_status?: VendorVerificationStatus;
+  }): Promise<VendorRegistration> {
+    const normalizedEmail = input.email.trim().toLowerCase();
+    const now = new Date().toISOString();
+    const status: VendorVerificationStatus = input.verification_status || 'verified';
+
+    if (isSupabaseServiceConfigured()) {
+      const admin = createAdminSupabaseClient();
+      const payload = {
+        vendor_name: input.vendor_name.trim(),
+        email: normalizedEmail,
+        business_name: input.business_name.trim(),
+        business_category: input.business_category.trim(),
+        contact_phone: input.contact_phone.trim(),
+        shop_location: input.shop_location.trim(),
+        city: input.city.trim(),
+        state: input.state.trim(),
+        pincode: input.pincode.trim(),
+        gst_or_fssai: input.gst_or_fssai?.trim() || null,
+        business_description: input.business_description?.trim() || null,
+        aadhar_number: (input.aadhar_number || 'ADMIN_ADDED').replace(/\s+/g, ''),
+        aadhar_card_url: input.aadhar_card_url || null,
+        verification_status: status,
+        updated_at: now,
+      };
+
+      if (input.id) {
+        const { data, error } = await admin
+          .from('vendor_registrations')
+          .update(payload)
+          .eq('id', input.id)
+          .select('*')
+          .single();
+        if (error || !data) throw new Error(error?.message || 'VENDOR_UPDATE_FAILED');
+        const { data: products } = await admin
+          .from('vendor_products')
+          .select('*')
+          .eq('vendor_registration_id', data.id)
+          .order('display_order', { ascending: true });
+        return { ...(data as VendorRegistration), products: (products as VendorProduct[]) || [] };
+      }
+
+      const { data: existing } = await admin
+        .from('vendor_registrations')
+        .select('id')
+        .eq('email', normalizedEmail)
+        .maybeSingle();
+
+      const { data, error } = existing?.id
+        ? await admin
+            .from('vendor_registrations')
+            .update(payload)
+            .eq('id', existing.id)
+            .select('*')
+            .single()
+        : await admin
+            .from('vendor_registrations')
+            .insert({ ...payload, created_at: now })
+            .select('*')
+            .single();
+
+      if (error || !data) throw new Error(error?.message || 'VENDOR_SAVE_FAILED');
+      return { ...(data as VendorRegistration), products: [] };
+    }
+
+    const idx = input.id
+      ? inMemoryVendorRegistrations.findIndex((r) => r.id === input.id)
+      : inMemoryVendorRegistrations.findIndex((r) => r.email.toLowerCase() === normalizedEmail);
+
+    const existing = idx >= 0 ? inMemoryVendorRegistrations[idx] : null;
+    const reg: VendorRegistration = {
+      id: existing?.id || crypto.randomUUID(),
+      user_id: existing?.user_id || null,
+      vendor_name: input.vendor_name.trim(),
+      email: normalizedEmail,
+      business_name: input.business_name.trim(),
+      business_category: input.business_category.trim(),
+      contact_phone: input.contact_phone.trim(),
+      shop_location: input.shop_location.trim(),
+      city: input.city.trim(),
+      state: input.state.trim(),
+      pincode: input.pincode.trim(),
+      gst_or_fssai: input.gst_or_fssai?.trim() || null,
+      business_description: input.business_description?.trim() || null,
+      aadhar_number: (input.aadhar_number || existing?.aadhar_number || 'ADMIN_ADDED').replace(/\s+/g, ''),
+      aadhar_card_path: existing?.aadhar_card_path || null,
+      aadhar_card_url: input.aadhar_card_url ?? existing?.aadhar_card_url ?? null,
+      verification_status: status,
+      rejection_reason: null,
+      reviewed_by: existing?.reviewed_by || null,
+      reviewed_at: existing?.reviewed_at || now,
+      created_at: existing?.created_at || now,
+      updated_at: now,
+    };
+
+    if (idx >= 0) inMemoryVendorRegistrations[idx] = reg;
+    else inMemoryVendorRegistrations.unshift(reg);
+
+    return {
+      ...reg,
+      products: inMemoryVendorProducts.filter((p) => p.vendor_registration_id === reg.id),
+    };
+  },
+
   // ============================================================================
   // ORGANIZER ACCOUNTS, EVENTS (LOCATION & STALLS) & INTERCONNECTED PASSES
   // ============================================================================
@@ -1415,10 +1553,17 @@ export const DataService = {
     city: string;
     state: string;
     pincode: string;
+    venue_map_url?: string | null;
     bio?: string | null;
   }): Promise<{ profile: OrganizerAccountRecord; persistedTo: 'supabase' | 'sandbox' }> {
     const normalizedEmail = input.email.trim().toLowerCase();
     const now = new Date().toISOString();
+    const resolvedMapUrl = buildGoogleMapsUrl(
+      input.primary_location,
+      input.address,
+      input.city,
+      input.venue_map_url
+    );
 
     if (isSupabaseServiceConfigured()) {
       try {
@@ -1430,7 +1575,7 @@ export const DataService = {
           .maybeSingle();
 
         if (!selErr) {
-          const payload = {
+          const basePayload = {
             organization_name: input.organization_name.trim(),
             contact_person: input.contact_person.trim(),
             email: normalizedEmail,
@@ -1444,24 +1589,51 @@ export const DataService = {
             updated_at: now,
           };
 
+          const withMapPayload = { ...basePayload, venue_map_url: resolvedMapUrl };
+
           if (existing?.id) {
-            const { data, error } = await admin
+            let { data, error } = await admin
               .from('organizer_accounts')
-              .update(payload)
+              .update(withMapPayload)
               .eq('id', existing.id)
               .select('*')
               .single();
+            if (error) {
+              const retry = await admin
+                .from('organizer_accounts')
+                .update(basePayload)
+                .eq('id', existing.id)
+                .select('*')
+                .single();
+              data = retry.data;
+              error = retry.error;
+            }
             if (!error && data) {
-              return { profile: data as OrganizerAccountRecord, persistedTo: 'supabase' };
+              return {
+                profile: { ...(data as OrganizerAccountRecord), venue_map_url: data.venue_map_url || resolvedMapUrl },
+                persistedTo: 'supabase',
+              };
             }
           } else {
-            const { data, error } = await admin
+            let { data, error } = await admin
               .from('organizer_accounts')
-              .insert({ ...payload, verification_status: 'verified', created_at: now })
+              .insert({ ...withMapPayload, verification_status: 'verified', created_at: now })
               .select('*')
               .single();
+            if (error) {
+              const retry = await admin
+                .from('organizer_accounts')
+                .insert({ ...basePayload, verification_status: 'verified', created_at: now })
+                .select('*')
+                .single();
+              data = retry.data;
+              error = retry.error;
+            }
             if (!error && data) {
-              return { profile: data as OrganizerAccountRecord, persistedTo: 'supabase' };
+              return {
+                profile: { ...(data as OrganizerAccountRecord), venue_map_url: data.venue_map_url || resolvedMapUrl },
+                persistedTo: 'supabase',
+              };
             }
           }
         }
@@ -1482,6 +1654,7 @@ export const DataService = {
       city: input.city.trim(),
       state: input.state.trim(),
       pincode: input.pincode.trim(),
+      venue_map_url: resolvedMapUrl,
       bio: input.bio?.trim() || null,
       verification_status: 'verified',
       created_at: idx !== -1 ? inMemoryOrganizerAccounts[idx].created_at : now,
@@ -1508,6 +1681,165 @@ export const DataService = {
     return [...inMemoryOrganizerAccounts];
   },
 
+  async adminUpsertOrganizer(input: {
+    id?: string;
+    organization_name: string;
+    contact_person: string;
+    email: string;
+    contact_phone?: string | null;
+    primary_location: string;
+    address: string;
+    city: string;
+    state: string;
+    pincode?: string;
+    venue_map_url?: string | null;
+    bio?: string | null;
+    verification_status?: 'pending_review' | 'verified' | 'rejected';
+  }): Promise<OrganizerAccountRecord> {
+    const normalizedEmail = input.email.trim().toLowerCase();
+    const now = new Date().toISOString();
+    const status = input.verification_status || 'verified';
+    const resolvedMapUrl = buildGoogleMapsUrl(
+      input.primary_location || input.organization_name,
+      input.address,
+      input.city,
+      input.venue_map_url
+    );
+
+    if (isSupabaseServiceConfigured()) {
+      try {
+        const admin = createAdminSupabaseClient();
+        const basePayload = {
+          organization_name: input.organization_name.trim(),
+          contact_person: input.contact_person.trim(),
+          email: normalizedEmail,
+          contact_phone: input.contact_phone?.trim() || null,
+          primary_location: input.primary_location.trim(),
+          address: input.address.trim(),
+          city: input.city.trim(),
+          state: input.state.trim(),
+          pincode: (input.pincode || '').trim(),
+          bio: input.bio?.trim() || null,
+          verification_status: status,
+          updated_at: now,
+        };
+        const withMapPayload = { ...basePayload, venue_map_url: resolvedMapUrl };
+
+        const existingId = input.id
+          ? input.id
+          : (
+              await admin
+                .from('organizer_accounts')
+                .select('id')
+                .eq('email', normalizedEmail)
+                .maybeSingle()
+            ).data?.id;
+
+        if (existingId) {
+          let { data, error } = await admin
+            .from('organizer_accounts')
+            .update(withMapPayload)
+            .eq('id', existingId)
+            .select('*')
+            .single();
+          if (error) {
+            const retry = await admin
+              .from('organizer_accounts')
+              .update(basePayload)
+              .eq('id', existingId)
+              .select('*')
+              .single();
+            data = retry.data;
+            error = retry.error;
+          }
+          if (!error && data) {
+            return {
+              ...(data as OrganizerAccountRecord),
+              venue_map_url: data.venue_map_url || resolvedMapUrl,
+            };
+          }
+        } else {
+          let { data, error } = await admin
+            .from('organizer_accounts')
+            .insert({ ...withMapPayload, created_at: now })
+            .select('*')
+            .single();
+          if (error) {
+            const retry = await admin
+              .from('organizer_accounts')
+              .insert({ ...basePayload, created_at: now })
+              .select('*')
+              .single();
+            data = retry.data;
+            error = retry.error;
+          }
+          if (!error && data) {
+            return {
+              ...(data as OrganizerAccountRecord),
+              venue_map_url: data.venue_map_url || resolvedMapUrl,
+            };
+          }
+        }
+      } catch {
+        // fallback
+      }
+    }
+
+    const idx = input.id
+      ? inMemoryOrganizerAccounts.findIndex((a) => a.id === input.id)
+      : inMemoryOrganizerAccounts.findIndex((a) => a.email?.toLowerCase() === normalizedEmail);
+    const existing = idx >= 0 ? inMemoryOrganizerAccounts[idx] : null;
+    const record: OrganizerAccountRecord = {
+      id: existing?.id || crypto.randomUUID(),
+      organization_name: input.organization_name.trim(),
+      contact_person: input.contact_person.trim(),
+      email: normalizedEmail,
+      contact_phone: input.contact_phone?.trim() || null,
+      primary_location: input.primary_location.trim(),
+      address: input.address.trim(),
+      city: input.city.trim(),
+      state: input.state.trim(),
+      pincode: (input.pincode || '').trim(),
+      venue_map_url: resolvedMapUrl,
+      bio: input.bio?.trim() || null,
+      verification_status: status,
+      created_at: existing?.created_at || now,
+      updated_at: now,
+    };
+    if (idx >= 0) inMemoryOrganizerAccounts[idx] = record;
+    else inMemoryOrganizerAccounts.unshift(record);
+    return record;
+  },
+
+  async decideOrganizerAccount(
+    organizerId: string,
+    decision: 'verified' | 'rejected'
+  ): Promise<OrganizerAccountRecord> {
+    const now = new Date().toISOString();
+    if (isSupabaseServiceConfigured()) {
+      try {
+        const admin = createAdminSupabaseClient();
+        const { data, error } = await admin
+          .from('organizer_accounts')
+          .update({ verification_status: decision, updated_at: now })
+          .eq('id', organizerId)
+          .select('*')
+          .single();
+        if (!error && data) return data as OrganizerAccountRecord;
+      } catch {
+        // fallback
+      }
+    }
+    const idx = inMemoryOrganizerAccounts.findIndex((o) => o.id === organizerId);
+    if (idx === -1) throw new Error('ORGANIZER_NOT_FOUND');
+    inMemoryOrganizerAccounts[idx] = {
+      ...inMemoryOrganizerAccounts[idx],
+      verification_status: decision,
+      updated_at: now,
+    };
+    return inMemoryOrganizerAccounts[idx];
+  },
+
   async createOrganizerEvent(input: {
     organizer_account_id?: string | null;
     organizer_name: string;
@@ -1520,6 +1852,9 @@ export const DataService = {
     city: string;
     state: string;
     pincode: string;
+    venue_map_url?: string | null;
+    poster_url?: string | null;
+    autoApprove?: boolean;
     starts_at: string;
     ends_at: string;
     expected_footfall?: number;
@@ -1537,37 +1872,75 @@ export const DataService = {
       input.total_stalls > 0
         ? input.total_stalls
         : input.stall_types.reduce((sum, s) => sum + Math.max(1, s.total_capacity), 0);
+    const resolvedMapUrl = buildGoogleMapsUrl(
+      input.venue_name,
+      input.address,
+      input.city,
+      input.venue_map_url
+    );
+    const resolvedPosterUrl = input.poster_url?.trim() || null;
+    const reviewStatus = input.autoApprove ? 'approved' : 'pending_review';
+    const publicationStatus = input.autoApprove ? 'published' : 'unpublished';
 
     if (isSupabaseServiceConfigured()) {
       try {
         const admin = createAdminSupabaseClient();
-        const { data: eventRow, error: evErr } = await admin
+        const baseInsert = {
+          organizer_account_id: input.organizer_account_id || null,
+          organizer_name: input.organizer_name.trim(),
+          organizer_email: input.organizer_email.trim().toLowerCase(),
+          title: input.title.trim(),
+          description: input.description.trim(),
+          event_category: input.event_category.trim(),
+          venue_name: input.venue_name.trim(),
+          address: input.address.trim(),
+          city: input.city.trim(),
+          state: input.state.trim(),
+          pincode: input.pincode.trim(),
+          starts_at: input.starts_at,
+          ends_at: input.ends_at,
+          expected_footfall: input.expected_footfall || 2000,
+          total_stalls: totalStalls,
+          review_status: reviewStatus,
+          publication_status: publicationStatus,
+          created_at: now,
+          updated_at: now,
+        };
+
+        let { data: eventRow, error: evErr } = await admin
           .from('organizer_events')
           .insert({
-            organizer_account_id: input.organizer_account_id || null,
-            organizer_name: input.organizer_name.trim(),
-            organizer_email: input.organizer_email.trim().toLowerCase(),
-            title: input.title.trim(),
-            description: input.description.trim(),
-            event_category: input.event_category.trim(),
-            venue_name: input.venue_name.trim(),
-            address: input.address.trim(),
-            city: input.city.trim(),
-            state: input.state.trim(),
-            pincode: input.pincode.trim(),
-            starts_at: input.starts_at,
-            ends_at: input.ends_at,
-            expected_footfall: input.expected_footfall || 2000,
-            total_stalls: totalStalls,
-            review_status: 'pending_review',
-            publication_status: 'unpublished',
-            created_at: now,
-            updated_at: now,
+            ...baseInsert,
+            venue_map_url: resolvedMapUrl,
+            ...(resolvedPosterUrl ? { poster_url: resolvedPosterUrl } : {}),
           })
           .select('*')
           .single();
 
+        if (evErr) {
+          const retryWithMap = await admin
+            .from('organizer_events')
+            .insert({ ...baseInsert, venue_map_url: resolvedMapUrl })
+            .select('*')
+            .single();
+          eventRow = retryWithMap.data;
+          evErr = retryWithMap.error;
+        }
+
+        if (evErr) {
+          const retry = await admin
+            .from('organizer_events')
+            .insert(baseInsert)
+            .select('*')
+            .single();
+          eventRow = retry.data;
+          evErr = retry.error;
+        }
+
         if (!evErr && eventRow) {
+          if (resolvedPosterUrl) {
+            inMemoryEventPosterById[eventRow.id] = resolvedPosterUrl;
+          }
           let insertedStalls: EventStallType[] = [];
           if (input.stall_types.length > 0) {
             const stallPayload = input.stall_types.map((st) => ({
@@ -1591,11 +1964,13 @@ export const DataService = {
           return {
             event: {
               ...eventRow,
+              venue_map_url: eventRow.venue_map_url || resolvedMapUrl,
+              poster_url: eventRow.poster_url || resolvedPosterUrl,
               organizer_id: eventRow.organizer_account_id || 'organizer',
               country: 'India',
               terms_text: null,
               submitted_at: now,
-              published_at: null,
+              published_at: input.autoApprove ? now : null,
               stall_types: insertedStalls,
             } as OrganizerEventRecord,
             persistedTo: 'supabase',
@@ -1607,6 +1982,9 @@ export const DataService = {
     }
 
     const eventId = crypto.randomUUID();
+    if (resolvedPosterUrl) {
+      inMemoryEventPosterById[eventId] = resolvedPosterUrl;
+    }
     const stallRows: EventStallType[] = input.stall_types.map((st) => ({
       id: crypto.randomUUID(),
       event_id: eventId,
@@ -1634,23 +2012,176 @@ export const DataService = {
       city: input.city.trim(),
       state: input.state.trim(),
       pincode: input.pincode.trim(),
+      venue_map_url: resolvedMapUrl,
+      poster_url: resolvedPosterUrl,
       country: 'India',
       starts_at: input.starts_at,
       ends_at: input.ends_at,
       expected_footfall: input.expected_footfall || 2000,
       total_stalls: totalStalls,
       terms_text: null,
-      review_status: 'pending_review',
-      publication_status: 'unpublished',
+      review_status: reviewStatus,
+      publication_status: publicationStatus,
       rejection_reason: null,
       submitted_at: now,
-      published_at: null,
+      published_at: input.autoApprove ? now : null,
       created_at: now,
       updated_at: now,
       stall_types: stallRows,
     };
     inMemoryOrganizerEvents.unshift(record);
     return { event: record, persistedTo: 'sandbox' };
+  },
+
+  async updateAdminEvent(
+    eventId: string,
+    input: {
+      title?: string;
+      description?: string;
+      event_category?: string;
+      venue_name?: string;
+      address?: string;
+      city?: string;
+      state?: string;
+      pincode?: string;
+      venue_map_url?: string | null;
+      poster_url?: string | null;
+      starts_at?: string;
+      ends_at?: string;
+      total_stalls?: number;
+      review_status?: 'pending_review' | 'approved' | 'rejected';
+    }
+  ): Promise<OrganizerEventRecord> {
+    const now = new Date().toISOString();
+    const resolvedPosterUrl =
+      input.poster_url !== undefined ? input.poster_url?.trim() || null : undefined;
+    if (resolvedPosterUrl) {
+      inMemoryEventPosterById[eventId] = resolvedPosterUrl;
+    }
+
+    const statusFields = input.review_status
+      ? {
+          review_status: input.review_status,
+          publication_status:
+            input.review_status === 'approved' ? ('published' as const) : ('unpublished' as const),
+        }
+      : {};
+
+    const resolvedMapUrl =
+      input.venue_name && input.city
+        ? buildGoogleMapsUrl(
+            input.venue_name,
+            input.address || '',
+            input.city,
+            input.venue_map_url
+          )
+        : input.venue_map_url;
+
+    if (isSupabaseServiceConfigured()) {
+      try {
+        const admin = createAdminSupabaseClient();
+        const baseUpdate: Record<string, unknown> = {
+          ...(input.title !== undefined ? { title: input.title.trim() } : {}),
+          ...(input.description !== undefined ? { description: input.description.trim() } : {}),
+          ...(input.event_category !== undefined
+            ? { event_category: input.event_category.trim() }
+            : {}),
+          ...(input.venue_name !== undefined ? { venue_name: input.venue_name.trim() } : {}),
+          ...(input.address !== undefined ? { address: input.address.trim() } : {}),
+          ...(input.city !== undefined ? { city: input.city.trim() } : {}),
+          ...(input.state !== undefined ? { state: input.state.trim() } : {}),
+          ...(input.pincode !== undefined ? { pincode: input.pincode.trim() } : {}),
+          ...(input.starts_at !== undefined ? { starts_at: input.starts_at } : {}),
+          ...(input.ends_at !== undefined ? { ends_at: input.ends_at } : {}),
+          ...(input.total_stalls !== undefined
+            ? { total_stalls: Math.max(1, Number(input.total_stalls)) }
+            : {}),
+          ...statusFields,
+          updated_at: now,
+        };
+
+        let { data, error } = await admin
+          .from('organizer_events')
+          .update({
+            ...baseUpdate,
+            ...(resolvedMapUrl !== undefined ? { venue_map_url: resolvedMapUrl } : {}),
+            ...(resolvedPosterUrl !== undefined ? { poster_url: resolvedPosterUrl } : {}),
+          })
+          .eq('id', eventId)
+          .select('*')
+          .maybeSingle();
+
+        if (error) {
+          const retryWithMap = await admin
+            .from('organizer_events')
+            .update({
+              ...baseUpdate,
+              ...(resolvedMapUrl !== undefined ? { venue_map_url: resolvedMapUrl } : {}),
+            })
+            .eq('id', eventId)
+            .select('*')
+            .maybeSingle();
+          data = retryWithMap.data;
+          error = retryWithMap.error;
+        }
+
+        if (error) {
+          const retryBase = await admin
+            .from('organizer_events')
+            .update(baseUpdate)
+            .eq('id', eventId)
+            .select('*')
+            .maybeSingle();
+          data = retryBase.data;
+          error = retryBase.error;
+        }
+
+        if (!error && data) {
+          return {
+            ...data,
+            venue_map_url:
+              data.venue_map_url ||
+              buildGoogleMapsUrl(data.venue_name, data.address, data.city, resolvedMapUrl),
+            poster_url: data.poster_url || inMemoryEventPosterById[data.id] || resolvedPosterUrl || null,
+            organizer_id: data.organizer_account_id || 'organizer',
+            country: 'India',
+            terms_text: null,
+            submitted_at: data.created_at,
+            published_at: data.publication_status === 'published' ? data.updated_at : null,
+          } as OrganizerEventRecord;
+        }
+      } catch {
+        // fallback
+      }
+    }
+
+    const idx = inMemoryOrganizerEvents.findIndex((e) => e.id === eventId);
+    if (idx === -1) throw new Error('EVENT_NOT_FOUND');
+    const current = inMemoryOrganizerEvents[idx];
+    const updated: OrganizerEventRecord = {
+      ...current,
+      ...(input.title !== undefined ? { title: input.title.trim() } : {}),
+      ...(input.description !== undefined ? { description: input.description.trim() } : {}),
+      ...(input.event_category !== undefined
+        ? { event_category: input.event_category.trim() }
+        : {}),
+      ...(input.venue_name !== undefined ? { venue_name: input.venue_name.trim() } : {}),
+      ...(input.address !== undefined ? { address: input.address.trim() } : {}),
+      ...(input.city !== undefined ? { city: input.city.trim() } : {}),
+      ...(input.state !== undefined ? { state: input.state.trim() } : {}),
+      ...(input.pincode !== undefined ? { pincode: input.pincode.trim() } : {}),
+      ...(resolvedMapUrl !== undefined ? { venue_map_url: resolvedMapUrl } : {}),
+      ...(resolvedPosterUrl !== undefined ? { poster_url: resolvedPosterUrl } : {}),
+      ...(input.starts_at !== undefined ? { starts_at: input.starts_at } : {}),
+      ...(input.ends_at !== undefined ? { ends_at: input.ends_at } : {}),
+      ...(input.total_stalls !== undefined
+        ? { total_stalls: Math.max(1, Number(input.total_stalls)) }
+        : {}),
+      ...statusFields,
+      updated_at: now,
+    };
+    inMemoryOrganizerEvents[idx] = updated;
+    return updated;
   },
 
   async getOrganizerEvents(organizerEmail?: string | null): Promise<OrganizerEventRecord[]> {
@@ -1661,7 +2192,15 @@ export const DataService = {
   },
 
   async getAllOrganizerEvents(): Promise<OrganizerEventRecord[]> {
-    const passes = await this.getAllPasses();
+    const [passes, organizers] = await Promise.all([
+      this.getRawPasses(),
+      this.getAllOrganizerAccounts(),
+    ]);
+    const orgMapByEmail = new Map(
+      organizers
+        .filter((o) => o.email)
+        .map((o) => [o.email!.toLowerCase(), o.venue_map_url || buildGoogleMapsUrl(o.primary_location, o.address, o.city)])
+    );
 
     if (isSupabaseServiceConfigured()) {
       try {
@@ -1683,8 +2222,16 @@ export const DataService = {
             const booked = passes
               .filter((p) => p.event_id === row.id && p.pass_status === 'issued')
               .reduce((sum, p) => sum + p.quantity, 0);
+            const fallbackOrgMap = row.organizer_email
+              ? orgMapByEmail.get(String(row.organizer_email).toLowerCase())
+              : null;
             return {
               ...row,
+              venue_map_url:
+                row.venue_map_url ||
+                fallbackOrgMap ||
+                buildGoogleMapsUrl(row.venue_name, row.address, row.city),
+              poster_url: row.poster_url || inMemoryEventPosterById[row.id] || null,
               organizer_id: row.organizer_account_id || 'organizer',
               country: 'India',
               terms_text: null,
@@ -1700,18 +2247,28 @@ export const DataService = {
       }
     }
 
-    return inMemoryOrganizerEvents.map((ev) => ({
-      ...ev,
-      stall_types: inMemoryOrganizerStallTypes.filter((s) => s.event_id === ev.id),
-      booked_stalls: passes
-        .filter((p) => p.event_id === ev.id && p.pass_status === 'issued')
-        .reduce((sum, p) => sum + p.quantity, 0),
-    }));
+    return inMemoryOrganizerEvents.map((ev) => {
+      const fallbackOrgMap = ev.organizer_email
+        ? orgMapByEmail.get(ev.organizer_email.toLowerCase())
+        : null;
+      return {
+        ...ev,
+        venue_map_url:
+          ev.venue_map_url ||
+          fallbackOrgMap ||
+          buildGoogleMapsUrl(ev.venue_name, ev.address, ev.city),
+        poster_url: ev.poster_url || inMemoryEventPosterById[ev.id] || null,
+        stall_types: inMemoryOrganizerStallTypes.filter((s) => s.event_id === ev.id),
+        booked_stalls: passes
+          .filter((p) => p.event_id === ev.id && p.pass_status === 'issued')
+          .reduce((sum, p) => sum + p.quantity, 0),
+      };
+    });
   },
 
   async submitStallApplication(input: {
     event_id: string;
-    stall_type_id: string;
+    stall_type_id?: string | null;
     vendor_email: string;
     vendor_name: string;
     vendor_phone?: string | null;
@@ -1724,44 +2281,71 @@ export const DataService = {
     if (!event) throw new Error('EVENT_NOT_FOUND');
 
     const stalls = await this.getStallTypesForEvent(input.event_id);
-    const stall = stalls.find((s) => s.id === input.stall_type_id) || stalls[0];
-    if (!stall) throw new Error('STALL_TYPE_NOT_FOUND');
+    const stall = (input.stall_type_id
+      ? stalls.find((s) => s.id === input.stall_type_id)
+      : undefined) || stalls[0] || null;
 
     const orgEv = event as Partial<OrganizerEventRecord>;
+    const allPasses = await this.getAllPasses();
+    const bookedQty = allPasses
+      .filter((p) => p.event_id === event.id && p.pass_status === 'issued')
+      .reduce((sum, p) => sum + p.quantity, 0);
+    const qty = Math.max(1, input.quantity);
+    const totalStalls = orgEv.total_stalls || 20;
+    if (totalStalls - bookedQty < qty) {
+      throw new Error(`Only ${Math.max(0, totalStalls - bookedQty)} stall(s) remaining on ${event.title}.`);
+    }
+
     const passCode = `EU-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
-    const amountPaise = stall.price_paise * Math.max(1, input.quantity);
+    const stallTypeId = stall?.id || null;
+    const stallTypeName = stall?.name || 'Standard Event Stall';
+    const amountPaise = stall ? stall.price_paise * qty : 0;
+    const resolvedMapUrl =
+      orgEv.venue_map_url || buildGoogleMapsUrl(event.venue_name, event.address, event.city);
 
     if (isSupabaseServiceConfigured()) {
       try {
         const admin = createAdminSupabaseClient();
-        const { data, error } = await admin
+        const baseInsert = {
+          pass_code: passCode,
+          event_id: event.id,
+          event_title: event.title,
+          venue_name: event.venue_name,
+          city: event.city,
+          starts_at: event.starts_at,
+          organizer_email: orgEv.organizer_email || null,
+          vendor_email: input.vendor_email.trim().toLowerCase(),
+          vendor_name: input.vendor_name.trim(),
+          vendor_phone: input.vendor_phone || null,
+          business_name: input.business_name.trim(),
+          stall_type_id: stallTypeId,
+          stall_type_name: stallTypeName,
+          stall_number: null,
+          quantity: qty,
+          amount_paise: amountPaise,
+          message: input.message || null,
+          application_status: 'pending',
+          pass_status: 'pending_approval',
+          created_at: now,
+          updated_at: now,
+        };
+        let { data, error } = await admin
           .from('stall_passes')
-          .insert({
-            pass_code: passCode,
-            event_id: event.id,
-            event_title: event.title,
-            venue_name: event.venue_name,
-            city: event.city,
-            starts_at: event.starts_at,
-            organizer_email: orgEv.organizer_email || null,
-            vendor_email: input.vendor_email.trim().toLowerCase(),
-            vendor_name: input.vendor_name.trim(),
-            vendor_phone: input.vendor_phone || null,
-            business_name: input.business_name.trim(),
-            stall_type_id: stall.id,
-            stall_type_name: stall.name,
-            stall_number: null,
-            quantity: Math.max(1, input.quantity),
-            amount_paise: amountPaise,
-            message: input.message || null,
-            application_status: 'pending',
-            pass_status: 'pending_approval',
-            created_at: now,
-            updated_at: now,
-          })
+          .insert({ ...baseInsert, venue_map_url: resolvedMapUrl })
           .select('*')
           .single();
-        if (!error && data) return data as StallPassRecord;
+        if (error) {
+          const retry = await admin
+            .from('stall_passes')
+            .insert(baseInsert)
+            .select('*')
+            .single();
+          data = retry.data;
+          error = retry.error;
+        }
+        if (!error && data) {
+          return { ...(data as StallPassRecord), venue_map_url: data.venue_map_url || resolvedMapUrl };
+        }
       } catch {
         // fallback
       }
@@ -1774,16 +2358,17 @@ export const DataService = {
       event_title: event.title,
       venue_name: event.venue_name,
       city: event.city,
+      venue_map_url: resolvedMapUrl,
       starts_at: event.starts_at,
       organizer_email: orgEv.organizer_email || null,
       vendor_email: input.vendor_email.trim().toLowerCase(),
       vendor_name: input.vendor_name.trim(),
       vendor_phone: input.vendor_phone || null,
       business_name: input.business_name.trim(),
-      stall_type_id: stall.id,
-      stall_type_name: stall.name,
+      stall_type_id: stallTypeId,
+      stall_type_name: stallTypeName,
       stall_number: null,
-      quantity: Math.max(1, input.quantity),
+      quantity: qty,
       amount_paise: amountPaise,
       message: input.message || null,
       application_status: 'pending',
@@ -1797,7 +2382,7 @@ export const DataService = {
     return record;
   },
 
-  async getAllPasses(): Promise<StallPassRecord[]> {
+  async getRawPasses(): Promise<StallPassRecord[]> {
     let passes: StallPassRecord[] = [...inMemoryStallPasses];
 
     if (isSupabaseServiceConfigured()) {
@@ -1815,15 +2400,78 @@ export const DataService = {
       }
     }
 
-    const vendorRegs = await this.getAllVendorRegistrations();
+    return passes;
+  },
+
+  async getAllPasses(): Promise<StallPassRecord[]> {
+    const [passes, vendorRegs, organizers] = await Promise.all([
+      this.getRawPasses(),
+      this.getAllVendorRegistrations(),
+      this.getAllOrganizerAccounts(),
+    ]);
+
     const regByEmail = new Map(vendorRegs.map((r) => [r.email.toLowerCase(), r]));
+    const orgMapByEmail = new Map(
+      organizers
+        .filter((o) => o.email)
+        .map((o) => [
+          o.email!.toLowerCase(),
+          o.venue_map_url || buildGoogleMapsUrl(o.primary_location, o.address, o.city),
+        ])
+    );
+
+    const eventMapById = new Map<string, string>();
+    if (isSupabaseServiceConfigured()) {
+      try {
+        const admin = createAdminSupabaseClient();
+        const { data: evRows } = await admin
+          .from('organizer_events')
+          .select('id, venue_name, address, city, organizer_email, venue_map_url');
+        for (const ev of evRows || []) {
+          const fallbackOrgMap = ev.organizer_email
+            ? orgMapByEmail.get(String(ev.organizer_email).toLowerCase())
+            : null;
+          eventMapById.set(
+            ev.id,
+            ev.venue_map_url || fallbackOrgMap || buildGoogleMapsUrl(ev.venue_name, ev.address, ev.city)
+          );
+        }
+      } catch {
+        // fallback
+      }
+    }
+    for (const ev of inMemoryOrganizerEvents) {
+      if (!eventMapById.has(ev.id)) {
+        const fallbackOrgMap = ev.organizer_email
+          ? orgMapByEmail.get(ev.organizer_email.toLowerCase())
+          : null;
+        eventMapById.set(
+          ev.id,
+          ev.venue_map_url || fallbackOrgMap || buildGoogleMapsUrl(ev.venue_name, ev.address, ev.city)
+        );
+      }
+    }
 
     return passes.map((p) => {
       const reg = regByEmail.get(p.vendor_email.toLowerCase());
+      const orgMap = p.organizer_email
+        ? orgMapByEmail.get(p.organizer_email.toLowerCase())
+        : null;
       return {
         ...p,
+        venue_map_url:
+          p.venue_map_url ||
+          eventMapById.get(p.event_id) ||
+          orgMap ||
+          buildGoogleMapsUrl(p.venue_name, '', p.city),
         vendor_kyc_status: reg?.verification_status || 'not_submitted',
         vendor_shop_location: reg ? `${reg.shop_location}, ${reg.city}` : null,
+        vendor_category: reg?.business_category || null,
+        vendor_products: (reg?.products || []).map((prod) => ({
+          name: prod.name,
+          category: prod.category,
+          image_url: prod.image_url,
+        })),
       };
     });
   },
@@ -1837,15 +2485,122 @@ export const DataService = {
 
   async getOrganizerPasses(organizerEmail?: string | null): Promise<StallPassRecord[]> {
     const all = await this.getAllPasses();
-    if (!organizerEmail) return all;
-    const normalized = organizerEmail.trim().toLowerCase();
-    const orgEvents = await this.getOrganizerEvents(normalized);
-    const orgEventIds = new Set(orgEvents.map((e) => e.id));
-    return all.filter(
-      (p) =>
-        p.organizer_email?.toLowerCase() === normalized ||
-        orgEventIds.has(p.event_id)
-    );
+    const orgFiltered = organizerEmail
+      ? (() => {
+          const normalized = organizerEmail.trim().toLowerCase();
+          return all.filter((p) => p.organizer_email?.toLowerCase() === normalized);
+        })()
+      : all;
+
+    // Organizers see ONLY Admin-connected / issued passes and ONLY Vendor Name, Stall, and Product details
+    return orgFiltered
+      .filter((p) => p.application_status === 'approved' && p.pass_status === 'issued')
+      .map((p) => ({
+        ...p,
+        vendor_email: '',
+        vendor_phone: null,
+        vendor_shop_location: null,
+        vendor_kyc_status: undefined,
+      }));
+  },
+
+  async adminConnectApplicationToEvent(input: {
+    passId: string;
+    eventId?: string;
+    stallTypeId?: string;
+    stallNumber?: string;
+    adminEmail: string;
+  }): Promise<StallPassRecord> {
+    const now = new Date().toISOString();
+    const all = await this.getAllPasses();
+    const target = all.find((p) => p.id === input.passId);
+    if (!target) throw new Error('APPLICATION_NOT_FOUND');
+
+    const targetEventId = input.eventId || target.event_id;
+    const orgEvents = await this.getAllOrganizerEvents();
+    const targetEvent = orgEvents.find((e) => e.id === targetEventId) || (await this.getEventById(targetEventId));
+    if (!targetEvent) throw new Error('EVENT_NOT_FOUND');
+
+    const orgEv = targetEvent as Partial<OrganizerEventRecord>;
+    const totalStalls = orgEv.total_stalls || 20;
+    const bookedForEvent = all
+      .filter((p) => p.event_id === targetEventId && p.pass_status === 'issued' && p.id !== target.id)
+      .reduce((sum, p) => sum + p.quantity, 0);
+
+    if (totalStalls - bookedForEvent < target.quantity) {
+      throw new Error(`No stall availability left on ${targetEvent.title} (${totalStalls - bookedForEvent} remaining).`);
+    }
+
+    const stalls = await this.getStallTypesForEvent(targetEventId);
+    const chosenStall =
+      (input.stallTypeId ? stalls.find((s) => s.id === input.stallTypeId) : null) ||
+      stalls.find((s) => s.id === target.stall_type_id) ||
+      stalls[0];
+
+    const issuedCount = all.filter(
+      (p) => p.event_id === targetEventId && p.pass_status === 'issued'
+    ).length;
+    const assignedStall =
+      input.stallNumber?.trim() ||
+      target.stall_number ||
+      `ST-${String(issuedCount + 1).padStart(2, '0')}`;
+    const resolvedMapUrl =
+      orgEv.venue_map_url ||
+      buildGoogleMapsUrl(targetEvent.venue_name, targetEvent.address, targetEvent.city);
+
+    const updatePayload = {
+      event_id: targetEvent.id,
+      event_title: targetEvent.title,
+      venue_name: targetEvent.venue_name,
+      city: targetEvent.city,
+      starts_at: targetEvent.starts_at,
+      organizer_email: orgEv.organizer_email || target.organizer_email || null,
+      stall_type_id: chosenStall?.id || target.stall_type_id,
+      stall_type_name: chosenStall?.name || target.stall_type_name,
+      amount_paise: chosenStall ? chosenStall.price_paise * target.quantity : target.amount_paise,
+      stall_number: assignedStall,
+      application_status: 'approved' as const,
+      pass_status: 'issued' as const,
+      issued_by: input.adminEmail,
+      issued_at: now,
+      updated_at: now,
+    };
+
+    if (isSupabaseServiceConfigured()) {
+      try {
+        const admin = createAdminSupabaseClient();
+        let { data, error } = await admin
+          .from('stall_passes')
+          .update({ ...updatePayload, venue_map_url: resolvedMapUrl })
+          .eq('id', input.passId)
+          .select('*')
+          .single();
+        if (error) {
+          const retry = await admin
+            .from('stall_passes')
+            .update(updatePayload)
+            .eq('id', input.passId)
+            .select('*')
+            .single();
+          data = retry.data;
+          error = retry.error;
+        }
+        if (!error && data) {
+          return { ...(data as StallPassRecord), venue_map_url: data.venue_map_url || resolvedMapUrl };
+        }
+      } catch {
+        // fallback
+      }
+    }
+
+    const idx = inMemoryStallPasses.findIndex((p) => p.id === input.passId);
+    if (idx === -1) throw new Error('APPLICATION_NOT_FOUND');
+    inMemoryStallPasses[idx] = {
+      ...inMemoryStallPasses[idx],
+      ...updatePayload,
+      venue_map_url: resolvedMapUrl,
+    };
+    return inMemoryStallPasses[idx];
   },
 
   async decideStallPass(input: {
@@ -1916,53 +2671,78 @@ export const DataService = {
     issued_by: string;
   }): Promise<StallPassRecord> {
     const now = new Date().toISOString();
-    const event = await this.getEventById(input.event_id);
+    const orgEvents = await this.getAllOrganizerEvents();
+    const event =
+      orgEvents.find((e) => e.id === input.event_id) ||
+      (await this.getEventById(input.event_id));
     if (!event) throw new Error('EVENT_NOT_FOUND');
 
     const stalls = await this.getStallTypesForEvent(input.event_id);
     const defaultStall = stalls[0];
     const all = await this.getAllPasses();
-    const issuedCount = all.filter(
+    const issuedForEvent = all.filter(
       (p) => p.event_id === event.id && p.pass_status === 'issued'
-    ).length;
+    );
+    const bookedQty = issuedForEvent.reduce((sum, p) => sum + p.quantity, 0);
+    const qty = Math.max(1, input.quantity || 1);
+    const orgEv = event as Partial<OrganizerEventRecord>;
+    const totalStalls = orgEv.total_stalls || 20;
+
+    if (totalStalls - bookedQty < qty) {
+      throw new Error(`Only ${Math.max(0, totalStalls - bookedQty)} stall(s) remaining on ${event.title}.`);
+    }
 
     const passCode = `EU-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
-    const stallNum = input.stall_number?.trim() || `ST-${String(issuedCount + 1).padStart(2, '0')}`;
-    const orgEv = event as Partial<OrganizerEventRecord>;
+    const stallNum = input.stall_number?.trim() || `ST-${String(issuedForEvent.length + 1).padStart(2, '0')}`;
+    const resolvedMapUrl =
+      orgEv.venue_map_url ||
+      buildGoogleMapsUrl(event.venue_name, event.address, event.city);
 
     if (isSupabaseServiceConfigured()) {
       try {
         const admin = createAdminSupabaseClient();
-        const { data, error } = await admin
+        const baseInsert = {
+          pass_code: passCode,
+          event_id: event.id,
+          event_title: event.title,
+          venue_name: event.venue_name,
+          city: event.city,
+          starts_at: event.starts_at,
+          organizer_email: orgEv.organizer_email || null,
+          vendor_email: input.vendor_email.trim().toLowerCase(),
+          vendor_name: input.vendor_name.trim(),
+          vendor_phone: input.vendor_phone || null,
+          business_name: input.business_name.trim(),
+          stall_type_id: defaultStall?.id || null,
+          stall_type_name: input.stall_type_name?.trim() || defaultStall?.name || 'Standard Stall',
+          stall_number: stallNum,
+          quantity: qty,
+          amount_paise: input.amount_paise ?? defaultStall?.price_paise ?? 0,
+          message: 'Connected by Event.updates Admin',
+          application_status: 'approved',
+          pass_status: 'issued',
+          issued_by: input.issued_by,
+          issued_at: now,
+          created_at: now,
+          updated_at: now,
+        };
+        let { data, error } = await admin
           .from('stall_passes')
-          .insert({
-            pass_code: passCode,
-            event_id: event.id,
-            event_title: event.title,
-            venue_name: event.venue_name,
-            city: event.city,
-            starts_at: event.starts_at,
-            organizer_email: orgEv.organizer_email || null,
-            vendor_email: input.vendor_email.trim().toLowerCase(),
-            vendor_name: input.vendor_name.trim(),
-            vendor_phone: input.vendor_phone || null,
-            business_name: input.business_name.trim(),
-            stall_type_id: defaultStall?.id || null,
-            stall_type_name: input.stall_type_name?.trim() || defaultStall?.name || 'Standard Stall',
-            stall_number: stallNum,
-            quantity: Math.max(1, input.quantity || 1),
-            amount_paise: input.amount_paise ?? defaultStall?.price_paise ?? 0,
-            message: 'Direct pass issued by Event.updates Admin',
-            application_status: 'approved',
-            pass_status: 'issued',
-            issued_by: input.issued_by,
-            issued_at: now,
-            created_at: now,
-            updated_at: now,
-          })
+          .insert({ ...baseInsert, venue_map_url: resolvedMapUrl })
           .select('*')
           .single();
-        if (!error && data) return data as StallPassRecord;
+        if (error) {
+          const retry = await admin
+            .from('stall_passes')
+            .insert(baseInsert)
+            .select('*')
+            .single();
+          data = retry.data;
+          error = retry.error;
+        }
+        if (!error && data) {
+          return { ...(data as StallPassRecord), venue_map_url: data.venue_map_url || resolvedMapUrl };
+        }
       } catch {
         // fallback
       }
@@ -1975,6 +2755,7 @@ export const DataService = {
       event_title: event.title,
       venue_name: event.venue_name,
       city: event.city,
+      venue_map_url: resolvedMapUrl,
       starts_at: event.starts_at,
       organizer_email: orgEv.organizer_email || null,
       vendor_email: input.vendor_email.trim().toLowerCase(),
@@ -1984,9 +2765,9 @@ export const DataService = {
       stall_type_id: defaultStall?.id || null,
       stall_type_name: input.stall_type_name?.trim() || defaultStall?.name || 'Standard Stall',
       stall_number: stallNum,
-      quantity: Math.max(1, input.quantity || 1),
+      quantity: qty,
       amount_paise: input.amount_paise ?? defaultStall?.price_paise ?? 0,
-      message: 'Direct pass issued by Event.updates Admin',
+      message: 'Connected by Event.updates Admin',
       application_status: 'approved',
       pass_status: 'issued',
       issued_by: input.issued_by,

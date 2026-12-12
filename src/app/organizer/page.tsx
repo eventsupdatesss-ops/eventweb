@@ -12,22 +12,25 @@ export default async function OrganizerDashboardPage() {
 
   if (!session || (session.role !== 'organizer' && session.role !== 'admin')) {
     return (
-      <div className="min-h-[75vh] flex items-center justify-center px-4 py-14 bg-grid-pattern">
-        <div className="max-w-md w-full bg-[#FFFFFF] rounded-3xl border-2 border-[#0B1F5B] shadow-ink-lg p-8 text-center space-y-5">
-          <div className="w-12 h-12 rounded-2xl bg-[#D6A63A] border-2 border-[#0B1F5B] flex items-center justify-center mx-auto">
-            <Lock className="w-6 h-6 text-[#0B1F5B]" />
+      <div className="min-h-[75vh] flex items-center justify-center px-4 py-14">
+        <div className="max-w-md w-full silk-glass-card rounded-3xl p-8 text-center space-y-5">
+          <div className="w-12 h-12 rounded-2xl btn-gold-silk flex items-center justify-center mx-auto">
+            <Lock className="w-6 h-6 text-[#07143D]" />
           </div>
-          <div className="space-y-1.5">
-            <h1 className="text-2xl font-black text-[#0B1F5B]">
-              Organizer Portal Sign-In Required
+          <div className="space-y-2">
+            <h1 className="text-2xl sm:text-3xl font-black text-[#FFFFFF]">
+              Organizer Portal{' '}
+              <span className="text-gold-gradient">
+                Sign-In
+              </span>
             </h1>
-            <p className="text-xs text-[#5C657E] leading-relaxed">
+            <p className="text-xs text-[#C8D3EE] leading-relaxed">
               Sign in as an Organizer to load your venue location, configure stall counts, publish exhibitions, and issue vendor passes.
             </p>
           </div>
           <Link
-            href="/login?role=organizer"
-            className="w-full py-3.5 px-5 rounded-xl bg-[#0B1F5B] hover:bg-[#D6A63A] text-[#FFFFFF] hover:text-[#0B1F5B] border-2 border-[#0B1F5B] text-xs font-extrabold flex items-center justify-center gap-2 transition-colors shadow-ink-sm"
+            href="/organizer/login"
+            className="w-full py-3.5 px-5 rounded-full btn-gold-silk text-xs font-extrabold flex items-center justify-center gap-2 transition-all"
           >
             Continue as Organizer
             <ArrowRight className="w-4 h-4" />

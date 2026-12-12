@@ -43,6 +43,7 @@ export async function POST(request: Request) {
     const city = String(body.city || 'Chennai').trim();
     const state = String(body.state || 'Tamil Nadu').trim();
     const pincode = String(body.pincode || '').trim();
+    const venueMapUrl = body.venue_map_url ? String(body.venue_map_url).trim() : null;
     const bio = body.bio ? String(body.bio).trim() : null;
 
     if (!organizationName || !primaryLocation) {
@@ -62,6 +63,7 @@ export async function POST(request: Request) {
       city,
       state,
       pincode,
+      venue_map_url: venueMapUrl,
       bio,
     });
 
@@ -74,3 +76,4 @@ export async function POST(request: Request) {
     );
   }
 }
+

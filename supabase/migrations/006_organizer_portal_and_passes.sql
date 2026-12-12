@@ -105,3 +105,4 @@ GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
 GRANT ALL ON ALL TABLES IN SCHEMA public TO service_role;
 GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO service_role;
 GRANT SELECT ON public.organizer_accounts, public.organizer_events, public.organizer_stall_types, public.stall_passes TO anon, authenticated;
+

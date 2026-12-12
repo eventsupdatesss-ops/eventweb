@@ -1,18 +1,20 @@
 // src/app/events/[id]/page.tsx
 import { notFound } from 'next/navigation';
+import Link from 'next/link';
+import { getSession } from '@/lib/auth';
 import { DataService } from '@/services/dataService';
 import { formatPaiseToINR, formatDateTime, getEventCoverImage } from '@/lib/utils';
 import { ApplyStallModal } from '@/components/events/ApplyStallModal';
-import { 
-  Calendar, 
-  MapPin, 
-  Users, 
-  ShieldCheck, 
-  Clock, 
-  FileText, 
+import {
+  Calendar,
+  MapPin,
+  ShieldCheck,
+  FileText,
   Building2,
   Store,
-  CheckCircle2
+  CheckCircle2,
+  ExternalLink,
+  ArrowLeft,
 } from 'lucide-react';
 
 export const dynamic = 'force-dynamic';
@@ -23,193 +25,167 @@ export default async function EventDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const event = await DataService.getEventById(id);
+  const [session, event, stallTypes] = await Promise.all([
+    getSession(),
+    DataService.getEventById(id),
+    DataService.getStallTypesForEvent(id),
+  ]);
 
   if (!event) {
     notFound();
   }
 
-  const stallTypes = await DataService.getStallTypesForEvent(id);
-  const organizer = await DataService.getOrganizerProfile(event.organizer_id);
-  const coverImg = getEventCoverImage(event.event_category, event.id);
+  const isVendor = session?.role === 'vendor';
+  const available = Math.max(0, (event.total_stalls || 0) - (event.booked_stalls || 0));
+  const posterSrc = event.poster_url || getEventCoverImage(event.event_category, event.id);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10">
-      {/* Editorial Header Banner with Cover Photography */}
-      <div className="relative bg-[#0B1F5B] rounded-3xl border-2 border-[#0B1F5B] p-8 sm:p-12 shadow-ink overflow-hidden text-[#FFFFFF]">
-        <img
-          src={coverImg}
-          alt={event.title}
-          className="absolute inset-0 w-full h-full object-cover opacity-55"
-        />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#0B1F5B]/90 via-[#0B1F5B]/70 to-[#0B1F5B]/40" />
-        <div className="relative z-10 max-w-4xl space-y-4">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="px-3 py-1 rounded-full text-xs font-mono font-bold bg-[#D6A63A] text-[#0B1F5B] border border-[#0B1F5B]">
-              {event.event_category}
-            </span>
-            <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-mono font-bold bg-[#16A34A] text-[#FFFFFF]">
-              <ShieldCheck className="w-3.5 h-3.5 mr-1" />
-              Verified Chennai Event
-            </span>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+      <Link
+        href="/events"
+        className="inline-flex items-center gap-1.5 text-xs font-bold text-[#B8C4E0] hover:text-[#DDB24A] transition-colors"
+      >
+        <ArrowLeft className="w-3.5 h-3.5" />
+        Back to Events
+      </Link>
+
+      {/* Poster & Event Banner */}
+      <div className="relative silk-glass-card rounded-3xl overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+        <div className="lg:col-span-5 relative min-h-[260px] sm:min-h-[340px]">
+          <img
+            src={posterSrc}
+            alt={event.title}
+            className="w-full h-full object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#040919]/70 via-transparent to-transparent lg:hidden" />
+        </div>
+
+        <div className="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-between gap-6">
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="px-3 py-1 rounded-full text-[11px] font-mono font-black uppercase btn-gold-silk">
+                {event.event_category}
+              </span>
+              <span className="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-mono font-bold bg-emerald-500/20 text-emerald-200 border border-emerald-400/40">
+                <ShieldCheck className="w-3.5 h-3.5 mr-1" />
+                {available}/{event.total_stalls} Stalls Open
+              </span>
+            </div>
+
+            <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-[#FFFFFF] leading-tight">
+              {event.title}
+            </h1>
+
+            <div className="space-y-2 text-xs sm:text-sm text-[#C8D3EE]">
+              <div className="flex items-center gap-2">
+                <Calendar className="w-4 h-4 text-[#DDB24A] shrink-0" />
+                <span className="text-[#FFFFFF] font-semibold">
+                  {formatDateTime(event.starts_at)} – {formatDateTime(event.ends_at)}
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <MapPin className="w-4 h-4 text-[#DDB24A] shrink-0" />
+                <span className="text-[#FFFFFF] font-semibold">
+                  {event.venue_name}, {event.address}, {event.city}, {event.state}
+                </span>
+              </div>
+              {event.venue_map_url && (
+                <a
+                  href={event.venue_map_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#DDB24A] hover:text-[#F7E3A8] pt-1"
+                >
+                  <ExternalLink className="w-3.5 h-3.5" />
+                  <span>Open Venue in Google Maps</span>
+                </a>
+              )}
+            </div>
           </div>
 
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-[#FFFFFF] leading-tight">
-            {event.title}
-          </h1>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 text-sm text-[#EEF1F9]">
-            <div className="flex items-center gap-2">
-              <Calendar className="w-4 h-4 text-[#D6A63A] shrink-0" />
-              <span className="text-[#FFFFFF] font-semibold">
-                {formatDateTime(event.starts_at)} – {formatDateTime(event.ends_at)}
-              </span>
-            </div>
-            <div className="flex items-center gap-2">
-              <MapPin className="w-4 h-4 text-[#D6A63A] shrink-0" />
-              <span className="text-[#FFFFFF] font-semibold">
-                {event.venue_name}, {event.city}, {event.state}
-              </span>
-            </div>
+          <div className="pt-4 border-t border-[#DDB24A]/20 flex items-center gap-3 text-xs text-[#C8D3EE]">
+            <Building2 className="w-4 h-4 text-[#DDB24A]" />
+            <span>
+              Organized by <strong className="text-[#FFFFFF]">{event.organizer_name}</strong>
+            </span>
           </div>
         </div>
       </div>
 
-      {/* Main Grid: Left Column Details, Right Column Apply & Stall Options */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
-        {/* Left Column (2 Cols) */}
-        <div className="lg:col-span-2 space-y-8">
-          {/* About Event */}
-          <div className="bg-[#FFFFFF] rounded-2xl p-6 sm:p-8 border border-[#E5E0D7] shadow-curated space-y-4">
-            <h2 className="text-xl font-bold text-[#0B1F5B] flex items-center gap-2">
-              <FileText className="w-5 h-5 text-[#0B1F5B]" />
-              About This Exhibition
+      {/* Main Content */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="lg:col-span-2 space-y-6">
+          <div className="silk-glass-card rounded-3xl p-6 sm:p-8 space-y-4">
+            <h2 className="text-lg font-black text-[#FFFFFF] flex items-center gap-2">
+              <FileText className="w-5 h-5 text-[#DDB24A]" />
+              About This Event
             </h2>
-            <p className="text-sm text-[#747B80] leading-relaxed whitespace-pre-line">
+            <p className="text-sm text-[#C8D3EE] leading-relaxed whitespace-pre-line">
               {event.description}
             </p>
-
-            {/* Footfall Banner with Disclaimer */}
-            <div className="mt-4 p-4 rounded-xl bg-[#F7F5F0] border border-[#E5E0D7] flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-lg bg-[#0B1F5B] text-[#F7F5F0] flex items-center justify-center font-bold">
-                  <Users className="w-4 h-4" />
-                </div>
-                <div>
-                  <div className="text-sm font-bold text-[#0B1F5B]">
-                    {event.expected_footfall?.toLocaleString('en-IN')}+ Attendees
-                  </div>
-                  <div className="text-xs text-[#747B80]">
-                    Expected overall visitor footfall
-                  </div>
-                </div>
-              </div>
-              <span className="text-[11px] text-[#747B80] italic bg-[#FFFFFF] px-2.5 py-1 rounded-md border border-[#E5E0D7]">
-                Organizer estimate
-              </span>
-            </div>
           </div>
 
-          {/* Stall Categories Available */}
-          <div className="bg-[#FFFFFF] rounded-2xl p-6 sm:p-8 border border-[#E5E0D7] shadow-curated space-y-6">
-            <div>
-              <span className="text-xs font-bold text-[#64786B] uppercase tracking-wider">
-                Stall Specifications
-              </span>
-              <h2 className="text-xl font-bold text-[#0B1F5B]">Available Stall Categories & Pricing</h2>
-            </div>
-
-            <div className="space-y-4">
-              {stallTypes.map((stall) => (
-                <div
-                  key={stall.id}
-                  className="p-5 rounded-xl border border-[#E5E0D7] bg-[#F7F5F0] flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-                >
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2">
-                      <h3 className="font-bold text-base text-[#0B1F5B]">{stall.name}</h3>
-                      <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-[#EFEAE1] text-[#64786B]">
-                        {stall.vendor_category}
-                      </span>
+          {stallTypes.length > 0 && (
+            <div className="silk-glass-card rounded-3xl p-6 sm:p-8 space-y-5">
+              <h2 className="text-lg font-black text-[#FFFFFF]">
+                Stall Categories
+              </h2>
+              <div className="space-y-3">
+                {stallTypes.map((stall) => (
+                  <div
+                    key={stall.id}
+                    className="p-4 rounded-2xl silk-glass-soft flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                  >
+                    <div className="space-y-1">
+                      <h3 className="font-black text-sm text-[#FFFFFF]">{stall.name}</h3>
+                      {stall.description && (
+                        <p className="text-xs text-[#B8C4E0]">{stall.description}</p>
+                      )}
+                      <div className="text-[11px] text-[#4ADE80] font-bold">
+                        {stall.available_capacity ?? stall.total_capacity} / {stall.total_capacity} stalls available
+                      </div>
                     </div>
-                    <p className="text-xs text-[#747B80] max-w-md">{stall.description}</p>
-                    <div className="flex items-center gap-4 text-xs text-[#747B80] pt-1">
-                      <span>Total Capacity: <strong className="text-[#0B1F5B]">{stall.total_capacity} stalls</strong></span>
-                      <span className="text-[#287653] font-semibold">
-                        Available: <strong>{stall.available_capacity ?? stall.total_capacity} stalls remaining</strong>
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="text-right sm:border-l sm:border-[#E5E0D7] sm:pl-6 shrink-0">
-                    <div className="text-xl font-extrabold text-[#0B1F5B]">
+                    <div className="text-base font-black text-[#DDB24A]">
                       {formatPaiseToINR(stall.price_paise)}
                     </div>
-                    <div className="text-[10px] text-[#747B80] uppercase font-semibold">
-                      Per Stall Space
-                    </div>
                   </div>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
-          </div>
-
-          {/* Guidelines */}
-          <div className="bg-[#FFFFFF] rounded-2xl p-6 sm:p-8 border border-[#E5E0D7] shadow-curated space-y-3">
-            <h2 className="text-base font-bold text-[#0B1F5B]">Terms & Stall Guidelines</h2>
-            <div className="text-xs text-[#747B80] leading-relaxed bg-[#F7F5F0] p-4 rounded-xl border border-[#E5E0D7]">
-              {event.terms_text || 'Standard market rules apply. No subletting allowed. Stall placement allocated upon verified payment.'}
-            </div>
-          </div>
+          )}
         </div>
 
-        {/* Right Column (Sidebar CTA & Organizer Profile) */}
-        <div className="space-y-6">
-          <div className="bg-[#FFFFFF] rounded-2xl p-6 sm:p-7 border border-[#E5E0D7] shadow-curated space-y-5 sticky top-24">
-            <div className="space-y-1 border-b border-[#E5E0D7] pb-3">
-              <span className="text-xs font-bold text-[#287653] uppercase tracking-wider flex items-center gap-1">
-                <CheckCircle2 className="w-3.5 h-3.5" /> Applications Open
+        <div>
+          <div className="silk-glass-card rounded-3xl p-6 sm:p-7 space-y-5 sticky top-24">
+            <div className="space-y-1 border-b border-[#DDB24A]/25 pb-3">
+              <span className="text-[11px] font-mono font-bold text-[#4ADE80] uppercase tracking-wider flex items-center gap-1">
+                <CheckCircle2 className="w-3.5 h-3.5" /> Bookings Open
               </span>
-              <h3 className="text-lg font-bold text-[#0B1F5B]">Secure Your Stall Space</h3>
-              <p className="text-xs text-[#747B80]">
-                Submit your brand application. When approved by the organizer, an atomic 30-minute hold reserves your space for Razorpay checkout.
+              <h3 className="text-lg font-black text-[#FFFFFF]">Book Your Stall</h3>
+              <p className="text-xs text-[#C8D3EE]">
+                Reserve a stall slot for this event directly from your vendor account.
               </p>
             </div>
 
-            <ApplyStallModal eventId={event.id} stallTypes={stallTypes} />
-
-            <div className="pt-2 space-y-2 text-xs text-[#747B80]">
-              <div className="flex items-center gap-2">
-                <Clock className="w-4 h-4 text-[#0B1F5B]" />
-                <span>30-minute reservation hold upon approval</span>
+            {isVendor && available > 0 ? (
+              <ApplyStallModal
+                eventId={event.id}
+                eventTitle={event.title}
+                stallTypes={stallTypes}
+                availableCount={available}
+              />
+            ) : available === 0 ? (
+              <div className="w-full py-3 rounded-full bg-white/10 text-center text-xs font-bold text-[#B8C4E0]">
+                All Stalls Booked
               </div>
-              <div className="flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-[#287653]" />
-                <span>100% money protection & verified pass</span>
-              </div>
-            </div>
-
-            {/* Organizer Details */}
-            {organizer && (
-              <div className="pt-4 border-t border-[#E5E0D7]">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#747B80] block mb-2">
-                  Organized By
-                </span>
-                <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-lg bg-[#F7F5F0] border border-[#E5E0D7] flex items-center justify-center text-[#0B1F5B]">
-                    <Building2 className="w-4 h-4 text-[#64786B]" />
-                  </div>
-                  <div>
-                    <div className="font-bold text-xs text-[#0B1F5B]">
-                      {organizer.organization_name}
-                    </div>
-                    <div className="text-[11px] text-[#287653] font-medium flex items-center gap-1">
-                      <ShieldCheck className="w-3 h-3" />
-                      Verified Business Organizer
-                    </div>
-                  </div>
-                </div>
-              </div>
+            ) : (
+              <Link
+                href="/vendor/login"
+                className="w-full py-3.5 px-5 btn-gold-silk font-black text-xs rounded-full flex items-center justify-center gap-2 transition-all"
+              >
+                <Store className="w-4 h-4" />
+                <span>Vendor Login to Book Stall</span>
+              </Link>
             )}
           </div>
         </div>

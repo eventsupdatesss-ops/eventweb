@@ -157,6 +157,7 @@ export interface EventItem {
   starts_at: string;
   ends_at: string;
   expected_footfall: number | null;
+  poster_url?: string | null;
   terms_text: string | null;
   review_status: EventReviewStatus;
   publication_status: EventPublicationStatus;

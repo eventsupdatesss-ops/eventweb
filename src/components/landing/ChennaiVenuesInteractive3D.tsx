@@ -123,13 +123,13 @@ export function ChennaiVenuesInteractive3D({
               onClick={() => setSelectedId(fmt.id)}
               className={`p-4 rounded-2xl border-2 border-[#0B1F5B] text-left transition-all cursor-pointer flex items-center gap-3 ${
                 isActive
-                  ? 'bg-[#D6A63A] text-[#0B1F5B] shadow-ink -translate-y-0.5'
+                  ? 'bg-[#DDB24A] text-[#0B1F5B] shadow-ink -translate-y-0.5'
                   : 'bg-[#FFFFFF] text-[#0B1F5B] hover:bg-[#EEF1F9]'
               }`}
             >
               <div
                 className={`w-10 h-10 rounded-xl border border-[#0B1F5B] flex items-center justify-center shrink-0 ${
-                  isActive ? 'bg-[#0B1F5B] text-[#D6A63A]' : 'bg-[#EEF1F9] text-[#0B1F5B]'
+                  isActive ? 'bg-[#0B1F5B] text-[#DDB24A]' : 'bg-[#EEF1F9] text-[#0B1F5B]'
                 }`}
               >
                 {renderIcon(fmt.icon)}
@@ -149,7 +149,7 @@ export function ChennaiVenuesInteractive3D({
       <TiltCard3D intensity={6} className="w-full">
         <div className="bg-[#0B1F5B] text-[#FFFFFF] rounded-3xl border-2 border-[#0B1F5B] shadow-ink-lg p-7 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-7 space-y-5">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#D6A63A] text-[#0B1F5B] text-[10px] font-mono font-black uppercase">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#DDB24A] text-[#0B1F5B] text-[10px] font-mono font-black uppercase">
               {renderIcon(active.icon, 'w-3.5 h-3.5')}
               <span>{active.tag} · CHENNAI</span>
             </div>
@@ -165,17 +165,17 @@ export function ChennaiVenuesInteractive3D({
             <div className="space-y-2.5 pt-1">
               {active.highlights.map((pt) => (
                 <div key={pt} className="flex items-start gap-2.5 text-xs text-[#EEF1F9]">
-                  <CheckCircle2 className="w-4 h-4 text-[#D6A63A] shrink-0 mt-0.5" />
+                  <CheckCircle2 className="w-4 h-4 text-[#DDB24A] shrink-0 mt-0.5" />
                   <span>{pt}</span>
                 </div>
               ))}
             </div>
           </div>
 
-          <div className="lg:col-span-5 bg-[#141418] rounded-2xl border-2 border-[#D6A63A] p-6 space-y-5">
+          <div className="lg:col-span-5 bg-[#141418] rounded-2xl border-2 border-[#DDB24A] p-6 space-y-5">
             <div className="space-y-3">
               <div className="p-3.5 rounded-xl bg-[#1E1E24] border border-[#2C2C35]">
-                <div className="flex items-center gap-1.5 text-[10px] font-mono font-bold uppercase text-[#D6A63A]">
+                <div className="flex items-center gap-1.5 text-[10px] font-mono font-bold uppercase text-[#DDB24A]">
                   <Users className="w-3.5 h-3.5" />
                   Expected Crowd
                 </div>
@@ -185,7 +185,7 @@ export function ChennaiVenuesInteractive3D({
               </div>
 
               <div className="p-3.5 rounded-xl bg-[#1E1E24] border border-[#2C2C35]">
-                <div className="flex items-center gap-1.5 text-[10px] font-mono font-bold uppercase text-[#D6A63A]">
+                <div className="flex items-center gap-1.5 text-[10px] font-mono font-bold uppercase text-[#DDB24A]">
                   <MapPin className="w-3.5 h-3.5" />
                   Chennai Hotspots
                 </div>
@@ -197,7 +197,7 @@ export function ChennaiVenuesInteractive3D({
 
             <Link
               href={bookStallHref}
-              className="w-full py-3.5 px-5 rounded-full bg-[#D6A63A] hover:bg-[#FFFFFF] text-[#0B1F5B] border-2 border-[#D6A63A] text-xs font-black flex items-center justify-center gap-2 transition-colors"
+              className="w-full py-3.5 px-5 rounded-full bg-[#DDB24A] hover:bg-[#FFFFFF] text-[#0B1F5B] border-2 border-[#DDB24A] text-xs font-black flex items-center justify-center gap-2 transition-colors"
             >
               Book a Stall for This Event Type
               <ArrowRight className="w-4 h-4" />

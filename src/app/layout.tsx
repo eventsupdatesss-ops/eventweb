@@ -5,6 +5,7 @@ import {
   Plus_Jakarta_Sans,
   JetBrains_Mono,
   Caveat,
+  Playfair_Display,
 } from 'next/font/google';
 import './globals.css';
 import { Navbar } from '@/components/Navbar';
@@ -32,6 +33,12 @@ const caveat = Caveat({
   subsets: ['latin'],
 });
 
+const playfairDisplay = Playfair_Display({
+  variable: '--font-serif',
+  subsets: ['latin'],
+  style: ['normal', 'italic'],
+});
+
 export const metadata: Metadata = {
   title: 'Event.updates | Chennai Events, Pop-Ups & Stall Bookings',
   description:
@@ -48,9 +55,9 @@ export default async function RootLayout({
   return (
     <html
       lang="en"
-      className={`${spaceGrotesk.variable} ${jakartaSans.variable} ${jetbrainsMono.variable} ${caveat.variable} h-full antialiased`}
+      className={`${spaceGrotesk.variable} ${jakartaSans.variable} ${jetbrainsMono.variable} ${caveat.variable} ${playfairDisplay.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-[#F6F7FB] text-[#0B1F5B] font-sans selection:bg-[#D6A63A] selection:text-[#FFFFFF]">
+      <body className="min-h-full flex flex-col bg-[#F6F7FB] text-[#0B1F5B] font-sans selection:bg-[#DDB24A] selection:text-[#FFFFFF]">
         <Navbar initialSession={session} />
         <main className="flex-1">{children}</main>
         <Footer />
