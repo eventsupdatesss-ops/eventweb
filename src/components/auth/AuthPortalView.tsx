@@ -256,7 +256,7 @@ export function AuthPortalView({ role }: { role: 'vendor' | 'organizer' }) {
                     type="tel"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    placeholder="+91 86108 73714"
+                    placeholder="98722222222"
                     className="w-full pl-10 pr-3.5 py-2.5 bg-[#040A1E]/80 border border-[#DDB24A]/35 rounded-xl text-xs font-semibold text-[#FFFFFF] placeholder-[#7D8BB2] focus:outline-none focus:border-[#DDB24A]"
                   />
                 </div>

@@ -289,7 +289,7 @@ export function OrganizerDashboardClient({
                 required
                 value={contactPhone}
                 onChange={(e) => setContactPhone(e.target.value)}
-                placeholder="+91 86108 73714"
+                placeholder="98722222222"
                 className="w-full px-4 py-3 rounded-xl bg-[#040A1E]/75 border border-[#DDB24A]/35 text-[#FFFFFF] placeholder-[#7D8BB2] text-sm font-medium focus:outline-none focus:border-[#DDB24A]"
               />
             </label>

@@ -154,7 +154,8 @@ export function AdminOrganizerManagerModal({
                     type="tel"
                     value={contactPhone}
                     onChange={(e) => setContactPhone(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#040A1E]/85 border border-[#DDB24A]/35 text-[#FFFFFF] text-xs font-semibold focus:outline-none focus:border-[#DDB24A]"
+                    placeholder="98722222222"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#040A1E]/85 border border-[#DDB24A]/35 text-[#FFFFFF] placeholder-[#7D8BB2] text-xs font-semibold focus:outline-none focus:border-[#DDB24A]"
                   />
                 </label>
 

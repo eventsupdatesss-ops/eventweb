@@ -464,7 +464,7 @@ export function VendorOnboardingWizard({
                   onChange={(e) => {
                     if (!isPhoneLocked) setContactPhone(e.target.value);
                   }}
-                  placeholder="+91 98765 43210"
+                  placeholder="98722222222"
                   className={`w-full pl-10 pr-3.5 py-2.5 border border-[#DDB24A]/35 rounded-xl text-xs font-semibold focus:outline-none ${
                     isPhoneLocked
                       ? 'bg-[#040A1E]/50 text-[#8F9EC4] cursor-not-allowed'
