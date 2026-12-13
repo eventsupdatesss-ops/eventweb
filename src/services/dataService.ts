@@ -2778,4 +2778,132 @@ export const DataService = {
     inMemoryStallPasses.unshift(record);
     return record;
   },
+
+  async updateAdminPass(
+    passId: string,
+    input: {
+      event_id?: string;
+      vendor_name?: string;
+      vendor_email?: string;
+      vendor_phone?: string | null;
+      business_name?: string;
+      stall_type_name?: string;
+      stall_number?: string | null;
+      quantity?: number;
+      amount_paise?: number;
+      venue_map_url?: string | null;
+      message?: string | null;
+      pass_status?: 'pending_approval' | 'issued' | 'revoked';
+    }
+  ): Promise<StallPassRecord> {
+    const now = new Date().toISOString();
+    const all = await this.getAllPasses();
+    const current = all.find((p) => p.id === passId);
+    if (!current) throw new Error('PASS_NOT_FOUND');
+
+    let eventUpdate: Partial<StallPassRecord> = {};
+    if (input.event_id && input.event_id !== current.event_id) {
+      const orgEvents = await this.getAllOrganizerEvents();
+      const targetEvent =
+        orgEvents.find((e) => e.id === input.event_id) ||
+        (await this.getEventById(input.event_id));
+      if (!targetEvent) throw new Error('EVENT_NOT_FOUND');
+      const orgEv = targetEvent as Partial<OrganizerEventRecord>;
+      eventUpdate = {
+        event_id: targetEvent.id,
+        event_title: targetEvent.title,
+        venue_name: targetEvent.venue_name,
+        city: targetEvent.city,
+        starts_at: targetEvent.starts_at,
+        organizer_email: orgEv.organizer_email || current.organizer_email || null,
+        venue_map_url:
+          input.venue_map_url?.trim() ||
+          orgEv.venue_map_url ||
+          buildGoogleMapsUrl(targetEvent.venue_name, targetEvent.address, targetEvent.city),
+      };
+    }
+
+    const nextPassStatus = input.pass_status || current.pass_status;
+    const nextAppStatus: 'pending' | 'approved' | 'rejected' =
+      nextPassStatus === 'issued'
+        ? 'approved'
+        : nextPassStatus === 'revoked'
+        ? 'rejected'
+        : 'pending';
+
+    const basePayload = {
+      ...eventUpdate,
+      ...(input.vendor_name !== undefined ? { vendor_name: input.vendor_name.trim() } : {}),
+      ...(input.vendor_email !== undefined
+        ? { vendor_email: input.vendor_email.trim().toLowerCase() }
+        : {}),
+      ...(input.vendor_phone !== undefined
+        ? { vendor_phone: input.vendor_phone?.trim() || null }
+        : {}),
+      ...(input.business_name !== undefined ? { business_name: input.business_name.trim() } : {}),
+      ...(input.stall_type_name !== undefined
+        ? { stall_type_name: input.stall_type_name.trim() }
+        : {}),
+      ...(input.stall_number !== undefined
+        ? { stall_number: input.stall_number?.trim() || null }
+        : {}),
+      ...(input.quantity !== undefined ? { quantity: Math.max(1, Number(input.quantity)) } : {}),
+      ...(input.amount_paise !== undefined
+        ? { amount_paise: Math.max(0, Math.round(Number(input.amount_paise))) }
+        : {}),
+      ...(input.message !== undefined ? { message: input.message?.trim() || null } : {}),
+      pass_status: nextPassStatus,
+      application_status: nextAppStatus,
+      updated_at: now,
+    };
+
+    const resolvedMap =
+      input.venue_map_url !== undefined
+        ? input.venue_map_url?.trim() || null
+        : eventUpdate.venue_map_url ?? current.venue_map_url ?? null;
+
+    if (isSupabaseServiceConfigured()) {
+      try {
+        const admin = createAdminSupabaseClient();
+        let { data, error } = await admin
+          .from('stall_passes')
+          .update({
+            ...basePayload,
+            ...(resolvedMap !== undefined ? { venue_map_url: resolvedMap } : {}),
+          })
+          .eq('id', passId)
+          .select('*')
+          .single();
+
+        if (error) {
+          const retry = await admin
+            .from('stall_passes')
+            .update(basePayload)
+            .eq('id', passId)
+            .select('*')
+            .single();
+          data = retry.data;
+          error = retry.error;
+        }
+
+        if (!error && data) {
+          return {
+            ...(data as StallPassRecord),
+            venue_map_url: data.venue_map_url || resolvedMap,
+          };
+        }
+      } catch {
+        // fallback
+      }
+    }
+
+    const idx = inMemoryStallPasses.findIndex((p) => p.id === passId);
+    if (idx === -1) throw new Error('PASS_NOT_FOUND');
+    inMemoryStallPasses[idx] = {
+      ...inMemoryStallPasses[idx],
+      ...basePayload,
+      venue_map_url: resolvedMap,
+    };
+    return inMemoryStallPasses[idx];
+  },
 };

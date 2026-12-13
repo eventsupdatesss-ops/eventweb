@@ -12,6 +12,7 @@ import { AdminVendorManagerModal } from '@/components/admin/AdminVendorManagerMo
 import { AdminOrganizerManagerModal } from '@/components/admin/AdminOrganizerManagerModal';
 import { AdminOrganizerDecision } from '@/components/admin/AdminOrganizerDecision';
 import { AdminEventEditModal } from '@/components/admin/AdminEventEditModal';
+import { AdminPassEditModal } from '@/components/admin/AdminPassEditModal';
 import {
   ShieldCheck,
   Calendar,
@@ -209,7 +210,10 @@ export default async function AdminDashboardPage() {
                   </div>
                 </div>
 
-                <AdminApplicationConnector pass={p} events={events} />
+                <div className="flex flex-wrap items-center gap-2">
+                  <AdminPassEditModal pass={p} events={events} />
+                  <AdminApplicationConnector pass={p} events={events} />
+                </div>
               </div>
             ))}
           </div>
@@ -228,9 +232,12 @@ export default async function AdminDashboardPage() {
                   <span className="px-2.5 py-0.5 rounded-full btn-gold-silk font-mono text-[10px] font-black">
                     {p.pass_code} {p.stall_number ? `· ${p.stall_number}` : ''}
                   </span>
-                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase bg-emerald-500/20 text-emerald-200 border border-emerald-400/40">
-                    Connected &amp; Issued
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <AdminPassEditModal pass={p} events={events} />
+                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase bg-emerald-500/20 text-emerald-200 border border-emerald-400/40">
+                      Connected &amp; Issued
+                    </span>
+                  </div>
                 </div>
                 <div className="text-sm font-black text-[#FFFFFF]">
                   {p.business_name} ({p.vendor_name})
