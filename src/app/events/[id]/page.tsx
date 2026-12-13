@@ -36,6 +36,9 @@ export default async function EventDetailPage({
   }
 
   const isVendor = session?.role === 'vendor';
+  const vendorReg = isVendor
+    ? await DataService.getVendorRegistrationByContact(session.email, session.phone)
+    : null;
   const available = Math.max(0, (event.total_stalls || 0) - (event.booked_stalls || 0));
   const posterSrc = event.poster_url || getEventCoverImage(event.event_category, event.id);
 
@@ -167,7 +170,15 @@ export default async function EventDetailPage({
               </p>
             </div>
 
-            {isVendor && available > 0 ? (
+            {isVendor && !vendorReg ? (
+              <Link
+                href="/vendor/onboarding"
+                className="w-full py-3.5 px-5 btn-gold-silk font-black text-xs rounded-full flex items-center justify-center gap-2 transition-all"
+              >
+                <Store className="w-4 h-4" />
+                <span>Complete Profile to Book Stall</span>
+              </Link>
+            ) : isVendor && available > 0 ? (
               <ApplyStallModal
                 eventId={event.id}
                 eventTitle={event.title}

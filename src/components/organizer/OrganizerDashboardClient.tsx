@@ -17,6 +17,7 @@ import {
   ExternalLink,
   Upload,
   Image as ImageIcon,
+  Lock,
 } from 'lucide-react';
 
 const EVENT_CATEGORIES = [
@@ -42,14 +43,20 @@ export function OrganizerDashboardClient({
   defaultTab?: 'profile' | 'events' | 'applications';
 }) {
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState<'profile' | 'events' | 'applications'>(defaultTab);
+  const hasCompletedProfile = Boolean(
+    initialProfile?.primary_location?.trim() && initialProfile?.address?.trim()
+  );
+  const [profileCompleted, setProfileCompleted] = useState(hasCompletedProfile);
+  const [activeTab, setActiveTab] = useState<'profile' | 'events' | 'applications'>(
+    hasCompletedProfile ? defaultTab : 'profile'
+  );
 
-  // Profile State
+  // Profile State (keep auto-seeded default names as placeholders on first setup)
   const [orgName, setOrgName] = useState(
-    initialProfile?.organization_name || `${session.name} Events`
+    hasCompletedProfile ? initialProfile?.organization_name || '' : ''
   );
   const [contactPerson, setContactPerson] = useState(
-    initialProfile?.contact_person || session.name
+    hasCompletedProfile ? initialProfile?.contact_person || '' : ''
   );
   const [contactPhone, setContactPhone] = useState(
     initialProfile?.contact_phone || session.phone || ''
@@ -108,7 +115,16 @@ export function OrganizerDashboardClient({
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error?.message || 'Failed to save profile');
-      setProfileMsg('Organizer profile & venue location saved.');
+      const wasFirstSave = !profileCompleted;
+      setProfileCompleted(true);
+      setProfileMsg(
+        wasFirstSave
+          ? 'Organizer profile & venue location saved. Posting events is now unlocked!'
+          : 'Organizer profile & venue location saved.'
+      );
+      if (wasFirstSave) {
+        setActiveTab('events');
+      }
       router.refresh();
     } catch (err: unknown) {
       setProfileMsg(err instanceof Error ? err.message : 'Error saving profile');
@@ -185,44 +201,64 @@ export function OrganizerDashboardClient({
         />
         <div className="relative z-10">
           <h1 className="text-2xl sm:text-4xl font-black text-[#FFFFFF] tracking-tight">
-            {orgName}{' '}
+            {orgName || initialProfile?.organization_name || 'Organizer'}{' '}
             <span className="text-gold-gradient">Console</span>
           </h1>
         </div>
 
         <div className="flex flex-wrap items-center gap-3 relative z-10">
-          <button
-            type="button"
-            onClick={() => {
-              setActiveTab('events');
-              setShowCreateForm(true);
-            }}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full btn-gold-silk text-xs font-black transition-all cursor-pointer"
-          >
-            <Plus className="w-4 h-4" />
-            Post Event
-          </button>
+          {profileCompleted ? (
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('events');
+                setShowCreateForm(true);
+              }}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full btn-gold-silk text-xs font-black transition-all cursor-pointer"
+            >
+              <Plus className="w-4 h-4" />
+              Post Event
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setActiveTab('profile')}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full btn-gold-silk text-xs font-black transition-all cursor-pointer"
+            >
+              <Lock className="w-3.5 h-3.5" />
+              Complete My Profile First
+            </button>
+          )}
         </div>
       </div>
 
       {/* Navigation Tabs */}
       <div className="flex flex-wrap gap-2 silk-glass-soft p-1.5 rounded-full w-full sm:w-fit">
         {[
-          { id: 'events', label: `Events Posted (${initialEvents.length})` },
-          { id: 'applications', label: `Passes (${passes.length})` },
-          { id: 'profile', label: 'My Profile' },
+          { id: 'events', label: `Events Posted (${initialEvents.length})`, locked: !profileCompleted },
+          { id: 'applications', label: `Passes (${passes.length})`, locked: !profileCompleted },
+          { id: 'profile', label: 'My Profile', locked: false },
         ].map((tab) => (
           <button
             key={tab.id}
             type="button"
-            onClick={() => setActiveTab(tab.id as 'profile' | 'events' | 'applications')}
-            className={`flex-1 sm:flex-none px-5 py-2.5 rounded-full text-xs font-extrabold transition-all cursor-pointer ${
-              activeTab === tab.id
-                ? 'btn-gold-silk'
-                : 'text-[#C8D3EE] hover:text-[#FFFFFF] hover:bg-white/10'
+            disabled={tab.locked}
+            title={tab.locked ? 'Complete My Profile first to unlock' : undefined}
+            onClick={() => {
+              if (!tab.locked) {
+                setActiveTab(tab.id as 'profile' | 'events' | 'applications');
+              }
+            }}
+            className={`flex-1 sm:flex-none px-5 py-2.5 rounded-full text-xs font-extrabold transition-all inline-flex items-center justify-center gap-1.5 ${
+              tab.locked
+                ? 'opacity-45 text-[#9FB0D8] cursor-not-allowed'
+                : activeTab === tab.id
+                ? 'btn-gold-silk cursor-pointer'
+                : 'text-[#C8D3EE] hover:text-[#FFFFFF] hover:bg-white/10 cursor-pointer'
             }`}
           >
-            {tab.label}
+            {tab.locked && <Lock className="w-3 h-3" />}
+            <span>{tab.label}</span>
           </button>
         ))}
       </div>
@@ -253,6 +289,12 @@ export function OrganizerDashboardClient({
             <Building2 className="w-6 h-6 text-[#DDB24A]" />
           </div>
 
+          {!profileCompleted && (
+            <div className="p-3.5 rounded-xl bg-gradient-to-r from-[#F7E3A8]/15 via-[#DDB24A]/15 to-[#B98B2A]/15 border border-[#DDB24A]/45 text-xs font-bold text-[#F7E3A8]">
+              Fill out and save your Organizer Profile first. Once completed, you can post events and view passes.
+            </div>
+          )}
+
           {profileMsg && (
             <div className="p-3.5 rounded-xl silk-glass-soft text-xs font-bold text-[#F7E3A8]">
               {profileMsg}
@@ -267,6 +309,7 @@ export function OrganizerDashboardClient({
                 required
                 value={orgName}
                 onChange={(e) => setOrgName(e.target.value)}
+                placeholder={initialProfile?.organization_name || `${session.name} Events`}
                 className="w-full px-4 py-3 rounded-xl bg-[#040A1E]/75 border border-[#DDB24A]/35 text-[#FFFFFF] placeholder-[#7D8BB2] text-sm font-medium focus:outline-none focus:border-[#DDB24A]"
               />
             </label>
@@ -278,6 +321,7 @@ export function OrganizerDashboardClient({
                 required
                 value={contactPerson}
                 onChange={(e) => setContactPerson(e.target.value)}
+                placeholder={initialProfile?.contact_person || session.name || 'Your full name'}
                 className="w-full px-4 py-3 rounded-xl bg-[#040A1E]/75 border border-[#DDB24A]/35 text-[#FFFFFF] placeholder-[#7D8BB2] text-sm font-medium focus:outline-none focus:border-[#DDB24A]"
               />
             </label>

@@ -47,6 +47,20 @@ export async function POST(request: Request) {
     }
 
     const orgAccount = await DataService.getOrganizerAccountByContact(session.email, session.phone);
+    if (
+      session.role === 'organizer' &&
+      (!orgAccount || !orgAccount.primary_location?.trim() || !orgAccount.address?.trim())
+    ) {
+      return NextResponse.json(
+        {
+          error: {
+            code: 'PROFILE_INCOMPLETE',
+            message: 'Please complete My Profile first before posting an event.',
+          },
+        },
+        { status: 403 }
+      );
+    }
 
     interface RawStallType {
       name?: unknown;

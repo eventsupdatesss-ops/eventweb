@@ -77,13 +77,15 @@ export default async function VendorDashboardPage() {
             <ArrowRight className="w-3.5 h-3.5 ml-1.5" />
           </Link>
 
-          <Link
-            href="/events"
-            className="inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-white/10 hover:bg-white/20 text-[#FFFFFF] border border-[#DDB24A]/45 text-xs font-bold backdrop-blur-md transition-colors"
-          >
-            <Store className="w-4 h-4 mr-1.5 text-[#DDB24A]" />
-            Explore Events
-          </Link>
+          {registration && (
+            <Link
+              href="/events"
+              className="inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-white/10 hover:bg-white/20 text-[#FFFFFF] border border-[#DDB24A]/45 text-xs font-bold backdrop-blur-md transition-colors"
+            >
+              <Store className="w-4 h-4 mr-1.5 text-[#DDB24A]" />
+              Explore Events
+            </Link>
+          )}
         </div>
       </div>
 
@@ -243,23 +245,29 @@ export default async function VendorDashboardPage() {
             My Stall Passes &amp;{' '}
             <span className="text-gold-gradient">Applications</span>
           </h2>
-          <Link
-            href="/vendor/bookings"
-            className="text-xs font-extrabold text-[#DDB24A] hover:text-[#F7E3A8] inline-flex items-center shrink-0 transition-colors"
-          >
-            Open Pass Wallet <ArrowRight className="w-3.5 h-3.5 ml-1" />
-          </Link>
+          {registration && (
+            <Link
+              href="/vendor/bookings"
+              className="text-xs font-extrabold text-[#DDB24A] hover:text-[#F7E3A8] inline-flex items-center shrink-0 transition-colors"
+            >
+              Open Pass Wallet <ArrowRight className="w-3.5 h-3.5 ml-1" />
+            </Link>
+          )}
         </div>
 
         {passes.length === 0 ? (
           <div className="py-10 px-6 rounded-2xl border border-dashed border-[#DDB24A]/40 silk-glass-soft flex flex-col items-center justify-center text-center gap-4">
             <Ticket className="w-10 h-10 text-[#DDB24A]" />
-            <p className="text-sm font-black text-[#FFFFFF]">No stall passes yet.</p>
+            <p className="text-sm font-black text-[#FFFFFF]">
+              {registration
+                ? 'No stall passes yet.'
+                : 'Complete your Vendor Profile first to book stalls and unlock passes.'}
+            </p>
             <Link
-              href="/events"
+              href={registration ? '/events' : '/vendor/onboarding'}
               className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full btn-gold-silk text-xs font-black"
             >
-              Browse Events →
+              {registration ? 'Browse Events →' : 'Complete Profile →'}
             </Link>
           </div>
         ) : (

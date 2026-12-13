@@ -55,7 +55,7 @@ export function VendorOnboardingWizard({
 
   // Basic Vendor & Brand Details
   const [vendorName, setVendorName] = useState(
-    initialRegistration?.vendor_name || session.name || ''
+    initialRegistration?.vendor_name || ''
   );
   const [email, setEmail] = useState(initialRegistration?.email || session.email || '');
   const [businessName, setBusinessName] = useState(
@@ -365,7 +365,7 @@ export function VendorOnboardingWizard({
                   required
                   value={vendorName}
                   onChange={(e) => setVendorName(e.target.value)}
-                  placeholder="Your legal full name"
+                  placeholder={session.name || 'Your legal full name'}
                   className="w-full pl-10 pr-3.5 py-2.5 bg-[#040A1E]/75 border border-[#DDB24A]/35 rounded-xl text-xs font-semibold text-[#FFFFFF] placeholder-[#7D8BB2] focus:outline-none focus:border-[#DDB24A]"
                 />
               </div>

@@ -48,6 +48,12 @@ export async function POST(request: Request) {
     }
 
     const reg = await DataService.getVendorRegistrationByContact(session.email, session.phone);
+    if (!reg) {
+      return NextResponse.json(
+        { error: { code: 'PROFILE_INCOMPLETE', message: 'Please complete your Vendor Profile before booking a stall.' } },
+        { status: 403 }
+      );
+    }
 
     const passRecord = await DataService.submitStallApplication({
       event_id: String(body.eventId),

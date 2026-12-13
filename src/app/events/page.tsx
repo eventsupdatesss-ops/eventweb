@@ -14,9 +14,11 @@ export default async function EventsPage() {
     DataService.getPublicEvents(),
   ]);
 
-  const bookStallHref =
-    session?.role === 'vendor' ? '/vendor' : '/vendor/login';
   const isVendor = session?.role === 'vendor';
+  const vendorReg = isVendor
+    ? await DataService.getVendorRegistrationByContact(session.email, session.phone)
+    : null;
+  const bookStallHref = isVendor ? (vendorReg ? '/vendor' : '/vendor/onboarding') : '/vendor/login';
 
   return (
     <div className="relative min-h-screen w-full overflow-hidden bg-[#02040A] px-4 sm:px-6 lg:px-8 pt-28 pb-16">
@@ -163,7 +165,15 @@ export default async function EventsPage() {
                   </div>
 
                   <div className="px-6 pb-6 space-y-2.5 pt-3 border-t border-[#DDB24A]/20">
-                    {isVendor && available > 0 ? (
+                    {isVendor && !vendorReg ? (
+                      <Link
+                        href="/vendor/onboarding"
+                        className="w-full py-3.5 px-5 rounded-full btn-gold-silk font-black text-xs flex items-center justify-center gap-2 transition-all"
+                      >
+                        <Store className="w-4 h-4" />
+                        <span>Complete Profile to Book</span>
+                      </Link>
+                    ) : isVendor && available > 0 ? (
                       <ApplyStallModal
                         eventId={ev.id}
                         eventTitle={ev.title}

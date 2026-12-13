@@ -1,5 +1,7 @@
 // src/app/vendor/applications/page.tsx
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
+import { getSession } from '@/lib/auth';
 import { DataService } from '@/services/dataService';
 import { formatPaiseToINR, formatDateOnly } from '@/lib/utils';
 import { Store, Clock, ArrowRight, CheckCircle2 } from 'lucide-react';
@@ -7,6 +9,13 @@ import { Store, Clock, ArrowRight, CheckCircle2 } from 'lucide-react';
 export const dynamic = 'force-dynamic';
 
 export default async function VendorApplicationsPage() {
+  const session = await getSession();
+  if (session?.role === 'vendor') {
+    const reg = await DataService.getVendorRegistrationByContact(session.email, session.phone);
+    if (!reg) {
+      redirect('/vendor/onboarding');
+    }
+  }
   const vendorId = '22222222-2222-2222-2222-222222222222';
   const applications = await DataService.getVendorApplications(vendorId);
   const bookings = await DataService.getVendorBookings(vendorId);

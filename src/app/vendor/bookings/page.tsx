@@ -1,5 +1,6 @@
 // src/app/vendor/bookings/page.tsx
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
 import { getSession } from '@/lib/auth';
 import { DataService } from '@/services/dataService';
 import { formatPaiseToINR, formatDateTime } from '@/lib/utils';
@@ -17,6 +18,12 @@ export const dynamic = 'force-dynamic';
 
 export default async function VendorBookingsPage() {
   const session = await getSession();
+  if (session?.role === 'vendor') {
+    const reg = await DataService.getVendorRegistrationByContact(session.email, session.phone);
+    if (!reg) {
+      redirect('/vendor/onboarding');
+    }
+  }
   const vendorId = '22222222-2222-2222-2222-222222222222';
   const [passes, bookings] = await Promise.all([
     DataService.getVendorPasses(session?.email || null),
