@@ -1,6 +1,7 @@
 // src/app/api/v1/auth/login/route.ts
 import { NextResponse } from 'next/server';
 import { getAdminCredentials, setSessionCookie } from '@/lib/auth';
+import { hasAdminAccess } from '@/lib/adminAccess';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { isSupabaseConfigured, DataService } from '@/services/dataService';
 
@@ -18,18 +19,6 @@ export async function POST(request: Request) {
 
     // 1. Admin Portal Login
     if (role === 'admin') {
-      if (body.demo === true) {
-        await setSessionCookie({
-          userId: '00000000-0000-0000-0000-000000000001',
-          email: getAdminCredentials().email,
-          name: 'Event.updates Admin',
-          role: 'admin',
-        });
-        return NextResponse.json({
-          data: { role: 'admin', redirectTo: '/admin' },
-        });
-      }
-
       const email = String(body.email || '').trim().toLowerCase();
       const password = String(body.password || '');
       if (!email || !email.includes('@')) {
@@ -49,14 +38,13 @@ export async function POST(request: Request) {
         const supabase = await createServerSupabaseClient();
         const { data, error } = await supabase.auth.signInWithPassword({ email, password });
         if (!error && data.user) {
-          const { data: profile } = await supabase
-            .from('profiles')
-            .select('role, full_name')
-            .eq('id', data.user.id)
-            .maybeSingle();
-          if (profile?.role === 'admin') {
+          const authorized = await hasAdminAccess(email, data.user.id);
+          if (authorized) {
             authenticatedUserId = data.user.id;
-            authenticatedName = profile.full_name || 'Admin';
+            authenticatedName =
+              (data.user.user_metadata?.full_name as string) ||
+              email.split('@')[0] ||
+              'Admin';
           }
         }
       }

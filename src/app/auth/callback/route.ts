@@ -2,12 +2,15 @@
 import { NextResponse } from 'next/server';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { setSessionCookie } from '@/lib/auth';
+import { hasAdminAccess } from '@/lib/adminAccess';
 import { DataService, isSupabaseConfigured } from '@/services/dataService';
 
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get('code');
-  const requestedRole = searchParams.get('role') === 'organizer' ? 'organizer' : 'vendor';
+  const roleParam = searchParams.get('role');
+  const requestedRole =
+    roleParam === 'admin' ? 'admin' : roleParam === 'organizer' ? 'organizer' : 'vendor';
 
   if (code && isSupabaseConfigured()) {
     const supabase = await createServerSupabaseClient();
@@ -19,7 +22,28 @@ export async function GET(request: Request) {
         (data.user.user_metadata?.full_name as string) ||
         (data.user.user_metadata?.name as string) ||
         email.split('@')[0] ||
-        (requestedRole === 'organizer' ? 'Organizer' : 'Vendor');
+        (requestedRole === 'admin'
+          ? 'Admin'
+          : requestedRole === 'organizer'
+          ? 'Organizer'
+          : 'Vendor');
+
+      if (requestedRole === 'admin') {
+        const authorized = await hasAdminAccess(email, data.user.id);
+        if (!authorized) {
+          await supabase.auth.signOut();
+          return NextResponse.redirect(`${origin}/suriyab?error=unauthorized_admin`);
+        }
+
+        await setSessionCookie({
+          userId: data.user.id,
+          email,
+          name,
+          role: 'admin',
+        });
+
+        return NextResponse.redirect(`${origin}/admin`);
+      }
 
       if (requestedRole === 'organizer') {
         const orgAccount = await DataService.upsertOrganizerAccountLogin({
@@ -59,6 +83,7 @@ export async function GET(request: Request) {
     }
   }
 
-  return NextResponse.redirect(`${origin}/login?error=google_auth_failed`);
+  return NextResponse.redirect(
+    `${origin}${requestedRole === 'admin' ? '/suriyab' : '/login'}?error=google_auth_failed`
+  );
 }
-

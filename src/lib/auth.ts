@@ -88,6 +88,28 @@ export async function clearSessionCookie(): Promise<void> {
   cookieStore.delete(COOKIE_NAME);
 }
 
+export const AUTHORIZED_ADMIN_EMAILS = [
+  'events.updatesss@gmail.com',
+  'sasvanthu.g.2006@gmail.com',
+  'monigavs07@gmail.com',
+] as const;
+
+export function isAuthorizedAdminEmail(email: string | undefined | null): boolean {
+  if (!email) return false;
+  const normalized = email.trim().toLowerCase();
+  const envList = (process.env.ADMIN_ACCESS_EMAILS || '')
+    .split(',')
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean);
+  const envPrimary = (process.env.ADMIN_ACCESS_EMAIL || '').trim().toLowerCase();
+  const allowed = new Set<string>([
+    ...AUTHORIZED_ADMIN_EMAILS,
+    ...envList,
+    ...(envPrimary ? [envPrimary] : []),
+  ]);
+  return allowed.has(normalized);
+}
+
 export function getAdminCredentials() {
   return {
     email: (process.env.ADMIN_ACCESS_EMAIL || 'admin@event.updates').toLowerCase(),
