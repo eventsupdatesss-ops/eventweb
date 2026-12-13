@@ -1,6 +1,6 @@
 // src/app/api/v1/auth/login/route.ts
 import { NextResponse } from 'next/server';
-import { getAdminCredentials, setSessionCookie } from '@/lib/auth';
+import { getAdminCredentials, isAuthorizedAdminEmail, setSessionCookie } from '@/lib/auth';
 import { hasAdminAccess } from '@/lib/adminAccess';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { isSupabaseConfigured, DataService } from '@/services/dataService';
@@ -32,8 +32,9 @@ export async function POST(request: Request) {
       let authenticatedUserId: string | null = null;
       let authenticatedName = 'Event.updates Admin';
 
-      if (email === creds.email && password === creds.password) {
+      if ((email === creds.email || isAuthorizedAdminEmail(email)) && password === creds.password) {
         authenticatedUserId = '00000000-0000-0000-0000-000000000001';
+        authenticatedName = email.split('@')[0] || 'Event.updates Admin';
       } else if (isSupabaseConfigured() && password) {
         const supabase = await createServerSupabaseClient();
         const { data, error } = await supabase.auth.signInWithPassword({ email, password });

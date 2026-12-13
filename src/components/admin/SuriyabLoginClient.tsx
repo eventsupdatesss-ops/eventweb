@@ -56,7 +56,27 @@ export function SuriyabLoginClient() {
       const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
       const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
       if (!supabaseUrl || !supabaseKey) {
-        throw new Error('Google Sign-In requires Supabase authentication configuration.');
+        throw new Error('Google Sign-In requires Supabase configuration.');
+      }
+
+      try {
+        const settingsRes = await fetch(`${supabaseUrl}/auth/v1/settings`, {
+          headers: { apikey: supabaseKey },
+        });
+        if (settingsRes.ok) {
+          const settings = (await settingsRes.json()) as {
+            external?: Record<string, boolean>;
+          };
+          if (settings.external && settings.external.google === false) {
+            throw new Error(
+              'Google OAuth is not configured in Supabase yet. In Supabase Dashboard -> Authentication -> Providers -> Google, enable Google and add your Google Client ID & Client Secret (or sign in below with your admin email & password).'
+            );
+          }
+        }
+      } catch (checkErr: unknown) {
+        if (checkErr instanceof Error && checkErr.message.includes('Google OAuth')) {
+          throw checkErr;
+        }
       }
 
       const supabase = createClient();
