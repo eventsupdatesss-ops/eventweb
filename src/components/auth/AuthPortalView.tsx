@@ -108,8 +108,12 @@ export function AuthPortalView({ role }: { role: 'vendor' | 'organizer' }) {
               isOrganizer ? 'lg:items-end' : 'items-start'
             }`}
           >
-            <div className="inline-flex items-center px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full bg-[#FFFFFF] border-2 border-[#DDB24A] shadow-lg">
-              <img src="/brand/logo.png" alt="Event.updates" className="h-6 sm:h-7 w-auto" />
+            <div className="inline-flex items-center">
+              <img
+                src="/brand/logo.png"
+                alt="Events Update"
+                className="h-11 sm:h-14 w-auto object-contain drop-shadow-[0_4px_18px_rgba(0,0,0,0.75)]"
+              />
             </div>
 
             <h2 className="text-xl sm:text-3xl font-black leading-tight tracking-tight text-[#FFFFFF]">

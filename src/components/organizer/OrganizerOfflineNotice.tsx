@@ -12,11 +12,13 @@ export function OrganizerOfflineNotice() {
         </div>
 
         <div className="flex justify-center">
-          <img
-            src="/brand/logo.png"
-            alt="Event.updates"
-            className="h-12 w-auto object-contain opacity-90"
-          />
+          <div className="inline-flex items-center px-5 py-3 rounded-2xl bg-[#0B1F5B] shadow-md">
+            <img
+              src="/brand/logo.png"
+              alt="Events Update"
+              className="h-12 w-auto object-contain"
+            />
+          </div>
         </div>
 
         <div className="space-y-2">

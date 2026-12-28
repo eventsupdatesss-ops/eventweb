@@ -11,12 +11,12 @@ export function Footer() {
           <div className="space-y-4 md:col-span-1">
             <Link
               href="/"
-              className="inline-flex items-center px-3.5 py-2 rounded-2xl bg-[#FFFFFF] border-2 border-[#DDB24A]"
+              className="inline-flex items-center hover:opacity-90 transition-opacity"
             >
               <img
                 src="/brand/logo.png"
-                alt="Event.updates unleashed"
-                className="h-9 w-auto object-contain"
+                alt="Events Update"
+                className="h-12 w-auto object-contain drop-shadow-[0_2px_12px_rgba(221,178,74,0.3)]"
               />
             </Link>
             <p className="text-xs text-[#D6DDF0]/85 leading-relaxed">

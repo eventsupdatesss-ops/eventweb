@@ -100,8 +100,12 @@ export function SuriyabLoginClient() {
       <div className="min-h-[82vh] flex items-center justify-center px-4 py-12">
         <div className="max-w-md w-full bg-gradient-to-br from-[#0B1F5B]/82 via-[#040919]/92 to-[#02040A]/96 backdrop-blur-2xl border border-[#DDB24A]/45 shadow-[0_24px_65px_rgba(0,0,0,0.92),0_0_32px_rgba(11,31,91,0.45)] rounded-[28px] overflow-hidden">
           <div className="bg-gradient-to-r from-[#0B1F5B]/65 to-[#02040A]/95 px-6 py-5 flex items-center justify-between border-b border-[#DDB24A]/30">
-            <div className="bg-[#FFFFFF] px-3 py-1.5 rounded-full border-2 border-[#DDB24A]">
-              <img src="/brand/logo.png" alt="Event.updates" className="h-7 w-auto object-contain" />
+            <div className="inline-flex items-center">
+              <img
+                src="/brand/logo.png"
+                alt="Events Update"
+                className="h-10 w-auto object-contain drop-shadow-[0_2px_12px_rgba(221,178,74,0.35)]"
+              />
             </div>
             <span className="inline-flex items-center gap-1.5 text-[10px] font-mono font-bold uppercase tracking-widest text-[#DDB24A]">
               <ShieldCheck className="w-3.5 h-3.5" />

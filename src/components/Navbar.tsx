@@ -40,15 +40,15 @@ export function Navbar({ initialSession }: { initialSession: SessionUser | null 
     <header className="fixed top-0 left-0 right-0 z-50 bg-transparent pointer-events-none">
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-20 sm:h-24">
-          {/* Enlarged Left Circular/Pill Brand Crest */}
+          {/* Transparent Floating Brand Logo */}
           <Link
             href="/"
-            className="pointer-events-auto inline-flex items-center px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full bg-gradient-to-r from-[#F7E3A8] via-[#DDB24A] to-[#B98B2A] border-2 border-[#02040A]/80 ring-1 ring-[#DDB24A]/70 shadow-[0_12px_30px_-6px_rgba(0,0,0,0.8),0_0_22px_rgba(221,178,74,0.38)] hover:-translate-y-0.5 transition-all"
+            className="pointer-events-auto inline-flex items-center hover:scale-105 hover:-translate-y-0.5 transition-all"
           >
             <img
               src="/brand/logo.png"
-              alt="Event.updates unleashed"
-              className="h-9 sm:h-12 w-auto object-contain"
+              alt="Events Update"
+              className="h-11 sm:h-14 w-auto object-contain drop-shadow-[0_2px_14px_rgba(221,178,74,0.45)]"
             />
           </Link>
 
